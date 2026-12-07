@@ -1,0 +1,114 @@
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { callApi } from '../api';
+
+export default function AttendancePage({ token, activePin, setActivePin, notify, onSessionChange }) {
+  const [title, setTitle] = useState('');
+  const [ttl, setTtl] = useState(10);
+  const [sessionData, setSessionData] = useState(null);
+  const [qrImg, setQrImg] = useState('');
+  const [starting, setStarting] = useState(false);
+
+  const loadSession = () => {
+    callApi('apiGetActiveAttendanceSession', token)
+      .then((d) => setSessionData(d))
+      .catch((e) => notify(e.message, 'error'));
+  };
+
+  useEffect(() => {
+    loadSession();
+    const id = window.setInterval(loadSession, 10000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!activePin) { setQrImg(''); return; }
+    QRCode.toDataURL(activePin, { width: 220, margin: 2 }).then(setQrImg).catch(() => {});
+  }, [activePin]);
+
+  const handleStart = (e) => {
+    e.preventDefault();
+    setStarting(true);
+    callApi('apiStartAttendanceSession', token, { title: title.trim(), ttlMinutes: Number(ttl) || 10 })
+      .then((res) => {
+        setActivePin(res.qrToken);
+        notify(`Session started! 4-digit code: ${res.qrToken}`, 'success');
+        loadSession();
+        onSessionChange();
+      })
+      .catch((e) => notify(e.message, 'error'))
+      .finally(() => setStarting(false));
+  };
+
+  const handleClose = () => {
+    if (!window.confirm('Close this attendance session now?')) return;
+    callApi('apiCloseAttendanceSession', token, { sessionId: sessionData.session.sessionId })
+      .then(() => {
+        setActivePin('');
+        notify('Attendance session closed.', 'info');
+        loadSession();
+        onSessionChange();
+      })
+      .catch((e) => notify(e.message, 'error'));
+  };
+
+  return (
+    <>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Start Attendance Session (QR + 4-Digit Code)</h3>
+        <form onSubmit={handleStart} className="form-grid">
+          <div className="field"><label>Session Title</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Morning Lecture" /></div>
+          <div className="field"><label>Validity (Minutes)</label><input type="number" min="1" max="120" value={ttl} onChange={(e) => setTtl(e.target.value)} /></div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', marginBottom: 11 }}>
+            <button type="submit" className="btn btn-primary" disabled={starting} style={{ width: '100%' }}>
+              {starting ? 'Generating...' : 'Generate QR & 4-Digit Code'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {!sessionData ? <div className="card"><p className="muted">Loading session...</p></div> : !sessionData.active ? (
+        <div className="card"><p className="muted">No active attendance session.</p></div>
+      ) : (
+        <div className="card">
+          <div className="flex-between" style={{ marginBottom: 12 }}>
+            <div>
+              <h3 style={{ margin: 0 }}>{sessionData.session.title}</h3>
+              <span className="muted">Expires: {new Date(sessionData.session.expiresAt).toLocaleTimeString()} • Present: <strong>{sessionData.markedCount}</strong></span>
+            </div>
+            <button type="button" className="btn btn-danger btn-sm" onClick={handleClose}>Close Session</button>
+          </div>
+
+          {activePin ? (
+            <div className="qr-box">
+              {qrImg && <img src={qrImg} alt="Attendance QR Code" width="220" height="220" />}
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569' }}>4-Digit Attendance Code</div>
+              <div className="pin-display mono">{activePin}</div>
+            </div>
+          ) : (
+            <p className="muted">Code is stored hashed on the server. Start a new session to show a fresh QR & 4-digit PIN.</p>
+          )}
+
+          <h4 style={{ margin: '16px 0 8px' }}>Live Check-Ins ({sessionData.records.length})</h4>
+          {sessionData.records.length === 0 ? <p className="muted">Waiting for students...</p> : (
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Roll No</th><th>Student Name</th><th>Time</th><th>Method</th></tr></thead>
+                <tbody>
+                  {sessionData.records.map((r) => (
+                    <tr key={r.attendanceId}>
+                      <td className="mono">{r.rollNumber}</td>
+                      <td>{r.studentName}</td>
+                      <td>{new Date(r.timestamp).toLocaleTimeString()}</td>
+                      <td>{r.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

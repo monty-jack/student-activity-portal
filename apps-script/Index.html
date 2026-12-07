@@ -1,0 +1,740 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><title>Student Activity Portal</title><script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script><style>:root{--bg:#e8eef5;--surface:#edf2f8;--text:#0f172a;--muted:#475569;--accent:#2563eb;--shadow-light:rgba(255,255,255,0.9);--shadow-dark:rgba(148,163,184,0.42);--border:rgba(255,255,255,0.65);--row-border:rgba(148,163,184,0.25);--hero-bg:linear-gradient(135deg,rgba(255,255,255,0.74),rgba(224,242,254,0.62));--hero-border:rgba(255,255,255,0.85);--neu-out:8px 8px 18px var(--shadow-dark),-8px -8px 18px var(--shadow-light);--neu-out-sm:4px 4px 10px var(--shadow-dark),-4px -4px 10px var(--shadow-light);--neu-in:inset 4px 4px 10px var(--shadow-dark),inset -4px -4px 10px var(--shadow-light);--radius:20px;--radius-sm:12px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}[data-theme="dark"]{--bg:#0f172a;--surface:#162033;--text:#f1f5f9;--muted:#94a3b8;--accent:#60a5fa;--shadow-light:rgba(51,65,85,0.42);--shadow-dark:rgba(2,6,23,0.78);--border:rgba(148,163,184,0.14);--row-border:rgba(148,163,184,0.16);--hero-bg:linear-gradient(135deg,rgba(30,41,59,0.78),rgba(15,23,42,0.72));--hero-border:rgba(148,163,184,0.22)}*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;transition:background 0.2s ease,color 0.2s ease}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.container{max-width:1160px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--neu-out);border:1px solid var(--border);padding:20px;margin-bottom:18px}.card-inset{background:var(--bg);border-radius:var(--radius-sm);box-shadow:var(--neu-in);padding:14px}.theme-corner{position:fixed;top:14px;right:14px;z-index:50}.theme-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);box-shadow:var(--neu-out-sm);cursor:pointer;display:inline-grid;place-items:center}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.12rem;letter-spacing:-0.02em}.brand-icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;display:grid;place-items:center;box-shadow:var(--neu-out-sm)}.user-pill{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);padding:6px 12px;border-radius:999px;box-shadow:var(--neu-out-sm);font-size:0.86rem}.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;letter-spacing:0.03em;text-transform:uppercase}.badge-admin{background:#dbeafe;color:#1e40af}.badge-viewer{background:#e0e7ff;color:#3730a3}.badge-student{background:#d1fae5;color:#065f46}.badge-live{background:#dcfce7;color:#166534}.badge-draft{background:#cbd5e1;color:#1e293b}.badge-closed{background:#fee2e2;color:#991b1b}.badge-paused{background:#fef3c7;color:#92400e}.liquid-hero-wrap{display:flex;justify-content:center;margin-bottom:18px}.liquid-hero{position:relative;width:100%;max-width:680px;border-radius:26px;padding:18px 22px;overflow:hidden;background:var(--hero-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1.5px solid var(--hero-border);box-shadow:0 12px 32px rgba(37,99,235,0.14);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.liquid-hero::before,.liquid-hero::after{content:"";position:absolute;border-radius:50%;filter:blur(28px);z-index:0;pointer-events:none;opacity:0.4;animation:liquidFloat 9s ease-in-out infinite alternate}.liquid-hero::before{width:170px;height:170px;background:radial-gradient(circle,#60a5fa,#38bdf8);top:-60px;left:-40px}.liquid-hero::after{width:150px;height:150px;background:radial-gradient(circle,#818cf8,#34d399);bottom:-60px;right:-30px;animation-delay:-4s}.liquid-hero > *{position:relative;z-index:1}@keyframes liquidFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(20px,12px) scale(1.1)}}@media (prefers-reduced-motion:reduce){.liquid-hero::before,.liquid-hero::after{animation:none}}.nav-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.nav-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:none;border-radius:14px;background:var(--surface);color:var(--muted);font-weight:600;font-size:0.88rem;cursor:pointer;box-shadow:var(--neu-out-sm);min-height:42px}.nav-btn.active{background:var(--bg);color:var(--accent);box-shadow:var(--neu-in)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:13px;border:none;font-weight:600;font-size:0.88rem;cursor:pointer;min-height:42px}.btn:disabled{opacity:0.55;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,0.3)}.btn-soft{background:var(--surface);color:var(--text);box-shadow:var(--neu-out-sm)}.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}.btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}.btn-sm{padding:6px 12px;min-height:36px;font-size:0.82rem;border-radius:10px}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:0.83rem;font-weight:600;color:var(--muted)}input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="tel"],select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--row-border);background:var(--bg);box-shadow:var(--neu-in);color:var(--text);font-size:0.95rem;font-family:inherit}textarea{min-height:80px;resize:vertical}.pin-display{font-size:2.3rem;font-weight:900;letter-spacing:0.35em;color:var(--accent);padding:8px 18px;border-radius:14px;background:var(--bg);box-shadow:var(--neu-in)}.pin-input{font-size:1.6rem !important;font-weight:800;letter-spacing:0.45em;text-align:center;max-width:220px}.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-bottom:18px}.kpi-card{background:var(--surface);border-radius:18px;box-shadow:var(--neu-out-sm);padding:16px;border:1px solid var(--border)}.kpi-label{font-size:0.79rem;color:var(--muted);font-weight:600}.kpi-value{font-size:1.65rem;font-weight:800;margin-top:6px}.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;font-size:0.89rem}th,td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--row-border)}th{font-size:0.77rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted)}.toast{position:fixed;bottom:20px;right:20px;z-index:9999;max-width:360px;padding:13px 17px;border-radius:14px;color:#fff;font-weight:600;font-size:0.88rem;box-shadow:0 12px 28px rgba(15,23,42,0.3);display:none}.toast.show{display:block}.toast.success{background:#059669}.toast.error{background:#dc2626}.toast.info{background:#2563eb}.login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login-card{width:100%;max-width:410px}.qr-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border-radius:18px;background:#fff;color:#0f172a;box-shadow:var(--neu-out-sm)}.scanner-video{width:100%;max-width:340px;border-radius:16px;background:#0f172a;aspect-ratio:4/3;object-fit:cover}.bar-chart{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px}.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}.bar-fill{width:100%;max-width:40px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);min-height:6px}.bar-lbl{font-size:0.72rem;color:var(--muted)}.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9000}.modal-backdrop.open{display:flex}.modal-card{width:100%;max-width:600px;max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:22px;padding:20px;box-shadow:0 24px 50px rgba(15,23,42,0.35)}.flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.flex-gap{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted);font-size:0.86rem}.hidden{display:none !important}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style></head><body><div id="toast" class="toast" role="status" aria-live="polite"></div><div id="loginThemeWrap" class="theme-corner"><button type="button" class="theme-btn js-theme-toggle" aria-label="Toggle Dark Mode" title="Toggle Dark Mode"></button></div><div id="loginView" class="login-shell"><div class="card login-card"><div class="brand" style="margin-bottom:14px;"><div class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><span>Student Activity Portal</span></div><p class="muted" style="margin-top:0;">Sign in with your Admin ID, Viewer ID, or Student Roll Number.</p><form id="loginForm"><div class="field"><label for="loginId">Roll Number / Login ID</label><input id="loginId" type="text" autocomplete="username" placeholder="e.g. ADMIN01 or STU101" required /></div><div class="field"><label for="loginPw">Password</label><input id="loginPw" type="password" autocomplete="current-password" placeholder="Enter your password" required /></div><button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign In</button><div id="loginError" role="alert" style="color:#ef4444;font-size:0.86rem;font-weight:600;margin-top:10px;display:none;"></div></form></div></div><div id="appShell" class="container hidden"><header class="topbar"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><span>Student Activity Portal</span></div><div class="flex-gap"><div class="user-pill"><span id="headerName" style="font-weight:700;"></span><span id="headerRole" class="badge"></span><button id="btnChangePwNav" class="btn btn-soft btn-sm" type="button">Password</button><button id="btnLogout" class="btn btn-soft btn-sm" type="button">Logout</button></div><button type="button" class="theme-btn js-theme-toggle" aria-label="Toggle Dark Mode" title="Toggle Dark Mode"></button></div></header><section class="liquid-hero-wrap" aria-label="Attendance Quick Panel"><div class="liquid-hero"><div><div id="heroStatusBadge" class="badge badge-draft">Checking attendance...</div><h2 id="heroTitle" style="margin:6px 0 2px;font-size:1.12rem;">Daily Attendance</h2><div id="heroSub" class="muted">Real-time session status</div></div><div id="heroActionWrap"></div></div></section><nav id="mainNav" class="nav-tabs" aria-label="Main navigation"></nav><main id="mainContent"></main></div><div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal-card"><div class="flex-between" style="margin-bottom:14px;"><h3 id="modalTitle" style="margin:0;">Details</h3><button id="modalCloseBtn" class="btn btn-soft btn-sm" type="button">Close</button></div><div id="modalBody"></div></div></div><script>(function () {
+var safeStore = {
+get: function (k) { try { return window.localStorage.getItem(k) || window.sessionStorage.getItem(k) || ''; } catch (e) { return ''; } },
+set: function (k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} try { window.localStorage.setItem(k, v); } catch (e) {} },
+del: function (k) { try { window.sessionStorage.removeItem(k); } catch (e) {} try { window.localStorage.removeItem(k); } catch (e) {} }
+};
+var state = {
+token: safeStore.get('sap_token'),
+theme: safeStore.get('sap_theme') || 'light',
+user: null,
+tab: 'dashboard',
+dashboard: null,
+activeQrToken: '',
+pollTimer: null,
+scannerStream: null,
+scannerRaf: null,
+quizTimer: null
+};
+var SUN_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
+var MOON_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+function applyTheme(t) {
+state.theme = t === 'dark' ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', state.theme);
+safeStore.set('sap_theme', state.theme);
+document.querySelectorAll('.js-theme-toggle').forEach(function (b) {
+b.innerHTML = state.theme === 'dark' ? SUN_SVG : MOON_SVG;
+});
+}
+document.querySelectorAll('.js-theme-toggle').forEach(function (b) {
+b.addEventListener('click', function () { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); });
+});
+applyTheme(state.theme);
+function esc(str) {
+return String(str === null || str === undefined ? '' : str)
+.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+.replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function showToast(msg, type) {
+var el = document.getElementById('toast');
+el.textContent = msg;
+el.className = 'toast show ' + (type || 'info');
+clearTimeout(el._t);
+el._t = setTimeout(function () { el.classList.remove('show'); }, 4000);
+}
+function openModal(title, html) {
+document.getElementById('modalTitle').textContent = title;
+document.getElementById('modalBody').innerHTML = html;
+document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+function callApi(fnName) {
+var args = Array.prototype.slice.call(arguments, 1);
+return new Promise(function (resolve, reject) {
+if (typeof google === 'undefined' || !google.script || !google.script.run) {
+reject(new Error('Open this portal via the deployed Google Apps Script Web App URL.'));
+return;
+}
+var runner = google.script.run
+.withSuccessHandler(function (res) {
+if (!res) return reject(new Error('Empty response from server.'));
+if (!res.success) {
+if (res.error && res.error.code === 'UNAUTHORIZED') clearSession();
+return reject(new Error((res.error && res.error.message) || 'Request failed.'));
+}
+resolve(res.data);
+})
+.withFailureHandler(function (err) {
+reject(new Error((err && err.message) || 'Network or server error.'));
+});
+runner[fnName].apply(runner, args);
+});
+}
+function stopPollingAndCamera() {
+if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+if (state.quizTimer) { clearInterval(state.quizTimer); state.quizTimer = null; }
+if (state.scannerRaf) { cancelAnimationFrame(state.scannerRaf); state.scannerRaf = null; }
+if (state.scannerStream) {
+state.scannerStream.getTracks().forEach(function (t) { t.stop(); });
+state.scannerStream = null;
+}
+}
+function clearSession() {
+stopPollingAndCamera();
+state.token = ''; state.user = null; state.activeQrToken = '';
+safeStore.del('sap_token');
+document.getElementById('appShell').classList.add('hidden');
+document.getElementById('loginView').classList.remove('hidden');
+document.getElementById('loginThemeWrap').classList.remove('hidden');
+}
+document.getElementById('loginForm').addEventListener('submit', function (e) {
+e.preventDefault();
+var errEl = document.getElementById('loginError');
+if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+var btn = document.getElementById('loginBtn');
+btn.disabled = true; btn.textContent = 'Signing in...';
+callApi('apiLogin', {
+identifier: document.getElementById('loginId').value.trim(),
+password: document.getElementById('loginPw').value
+}).then(function (data) {
+state.token = data.token;
+state.user = data.user;
+safeStore.set('sap_token', data.token);
+document.getElementById('loginPw').value = '';
+enterApp();
+if (data.user.mustChangePassword) {
+showToast('Please update your temporary password now.', 'info');
+switchTab('password');
+}
+}).catch(function (err) {
+if (errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+showToast(err.message, 'error');
+}).finally(function () {
+btn.disabled = false; btn.textContent = 'Sign In';
+});
+});
+document.getElementById('btnLogout').addEventListener('click', function () {
+callApi('apiLogout', state.token).catch(function () {}).finally(function () {
+clearSession(); showToast('Logged out.', 'info');
+});
+});
+document.getElementById('btnChangePwNav').addEventListener('click', function () { switchTab('password'); });
+function enterApp() {
+document.getElementById('loginView').classList.add('hidden');
+document.getElementById('loginThemeWrap').classList.add('hidden');
+document.getElementById('appShell').classList.remove('hidden');
+document.getElementById('headerName').textContent = state.user.fullName + ' (' + state.user.rollNumber + ')';
+var roleEl = document.getElementById('headerRole');
+roleEl.textContent = state.user.role;
+roleEl.className = 'badge badge-' + state.user.role.toLowerCase();
+renderNav();
+switchTab('dashboard');
+}
+function renderNav() {
+var role = state.user.role;
+var tabs = [{ id: 'dashboard', label: 'Dashboard' }];
+if (role === 'ADMIN' || role === 'VIEWER') tabs.push({ id: 'students', label: role === 'ADMIN' ? 'Students & Users' : 'Students' });
+if (role === 'ADMIN') tabs.push({ id: 'attendance', label: 'QR Attendance' });
+else if (role === 'STUDENT') tabs.push({ id: 'scan', label: 'Mark Attendance' });
+tabs.push({ id: 'quizzes', label: 'Quizzes' });
+if (role === 'ADMIN' || role === 'VIEWER') tabs.push({ id: 'reports', label: role === 'ADMIN' ? 'Reports & Settings' : 'Reports' });
+if (role === 'ADMIN') tabs.push({ id: 'logs', label: 'Audit Logs' });
+var nav = document.getElementById('mainNav');
+nav.innerHTML = tabs.map(function (t) {
+return '<button type="button" class="nav-btn ' + (state.tab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+}).join('');
+nav.querySelectorAll('.nav-btn').forEach(function (b) {
+b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+});
+}
+function updateHero(attData) {
+var badge = document.getElementById('heroStatusBadge');
+var title = document.getElementById('heroTitle');
+var sub = document.getElementById('heroSub');
+var act = document.getElementById('heroActionWrap');
+var role = state.user.role;
+if (attData && attData.active && attData.session) {
+badge.className = 'badge badge-live'; badge.textContent = 'Live Session Active';
+title.textContent = attData.session.title;
+var exp = new Date(attData.session.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+sub.textContent = 'Date: ' + attData.session.date + ' • Expires at ' + exp + (role !== 'STUDENT' ? (' • ' + attData.markedCount + ' present') : '');
+if (role === 'STUDENT') {
+act.innerHTML = attData.alreadyMarked
+? '<span class="badge badge-live">Marked Present</span>'
+: '<button type="button" class="btn btn-primary" id="heroScanBtn">Mark Attendance</button>';
+var btn = document.getElementById('heroScanBtn');
+if (btn) btn.addEventListener('click', function () { switchTab('scan'); });
+} else if (role === 'ADMIN') {
+act.innerHTML = '<button type="button" class="btn btn-primary" id="heroManageAttBtn">View Live QR / Code</button>';
+document.getElementById('heroManageAttBtn').addEventListener('click', function () { switchTab('attendance'); });
+} else {
+act.innerHTML = '<span class="badge badge-viewer">Read-Only</span>';
+}
+} else {
+badge.className = 'badge badge-draft'; badge.textContent = 'No Active Session';
+title.textContent = 'Daily Attendance';
+sub.textContent = role === 'ADMIN' ? 'Start a session to generate a QR & 4-digit code.' : 'Waiting for Admin to start attendance.';
+if (role === 'ADMIN') {
+act.innerHTML = '<button type="button" class="btn btn-primary" id="heroStartAttBtn">Start Session</button>';
+document.getElementById('heroStartAttBtn').addEventListener('click', function () { switchTab('attendance'); });
+} else act.innerHTML = '';
+}
+}
+function switchTab(tabId) {
+stopPollingAndCamera();
+state.tab = tabId;
+renderNav();
+document.getElementById('mainContent').innerHTML = '<div class="card"><p class="muted">Loading...</p></div>';
+if (tabId === 'dashboard') loadDashboard();
+else if (tabId === 'students') loadStudentsTab();
+else if (tabId === 'attendance') loadAdminAttendanceTab();
+else if (tabId === 'scan') loadStudentScanTab();
+else if (tabId === 'quizzes') loadQuizzesTab();
+else if (tabId === 'reports') loadReportsTab();
+else if (tabId === 'logs') loadAuditLogsTab();
+else if (tabId === 'password') renderPasswordTab();
+}
+function loadDashboard() {
+callApi('apiGetDashboard', state.token).then(function (data) {
+state.dashboard = data;
+updateHero(data.activeAttendance);
+var main = document.getElementById('mainContent');
+if (data.role === 'STUDENT') {
+var att = data.attendanceSummary;
+main.innerHTML =
+'<div class="kpi-grid">' +
+'<div class="kpi-card"><div class="kpi-label">Student ID</div><div class="kpi-value mono" style="font-size:1.1rem;">' + esc(data.profile.userId) + '</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Attendance</div><div class="kpi-value">' + att.percentage + '%</div><div class="muted">' + att.presentDays + ' / ' + att.totalSessions + ' sessions</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Quizzes Attempted</div><div class="kpi-value">' + data.quizHistory.length + '</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Live Quizzes Now</div><div class="kpi-value">' + data.liveQuizzes.length + '</div></div>' +
+'</div>' +
+'<div class="card"><h3 style="margin-top:0;">Recent Attendance</h3>' +
+(data.attendanceHistory.length === 0 ? '<p class="muted">No attendance records yet.</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Method</th><th>Time</th></tr></thead><tbody>' +
+data.attendanceHistory.map(function (a) {
+return '<tr><td>' + esc(a.date) + '</td><td><span class="badge badge-live">' + esc(a.status) + '</span></td><td>' + esc(a.source) + '</td><td>' + esc(new Date(a.timestamp).toLocaleString()) + '</td></tr>';
+}).join('') + '</tbody></table></div>') +
+'</div>' +
+'<div class="card"><h3 style="margin-top:0;">Quiz History</h3>' +
+(data.quizHistory.length === 0 ? '<p class="muted">No quizzes submitted yet.</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Quiz</th><th>Score</th><th>Submitted</th></tr></thead><tbody>' +
+data.quizHistory.map(function (q) {
+return '<tr><td>' + esc(q.quizTitle) + '</td><td><strong>' + q.score + ' / ' + q.maxScore + '</strong></td><td>' + esc(new Date(q.submittedAt).toLocaleString()) + '</td></tr>';
+}).join('') + '</tbody></table></div>') +
+'</div>';
+return;
+}
+var k = data.kpis;
+var maxBar = Math.max.apply(null, [1].concat(data.attendanceTrend.map(function (t) { return t.count; })));
+main.innerHTML =
+'<div class="kpi-grid">' +
+'<div class="kpi-card"><div class="kpi-label">Total Students</div><div class="kpi-value">' + k.totalStudents + '</div><div class="muted">' + k.activeStudents + ' active</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Today Attendance</div><div class="kpi-value">' + k.todayAttendance + '</div><div class="muted">' + k.todayAttendancePct + '% of active</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Live Quizzes</div><div class="kpi-value">' + k.liveQuizzes + '</div><div class="muted">' + k.totalQuizzes + ' total</div></div>' +
+'<div class="kpi-card"><div class="kpi-label">Quiz Submissions</div><div class="kpi-value">' + k.totalSubmissions + '</div></div>' +
+'</div>' +
+'<div class="card"><h3 style="margin-top:0;">Attendance Trend (Recent Days)</h3>' +
+(data.attendanceTrend.length === 0 ? '<p class="muted">No attendance recorded yet.</p>' :
+'<div class="bar-chart">' + data.attendanceTrend.map(function (t) {
+var h = Math.max(8, Math.round((t.count / maxBar) * 100));
+return '<div class="bar-col"><span style="font-size:0.78rem;font-weight:700;">' + t.count + '</span><div class="bar-fill" style="height:' + h + '%;"></div><span class="bar-lbl">' + esc(t.date.slice(5)) + '</span></div>';
+}).join('') + '</div>') +
+'</div>' +
+'<div class="card"><h3 style="margin-top:0;">Recent Notifications</h3>' +
+(data.notifications.length === 0 ? '<p class="muted">No notifications yet.</p>' :
+data.notifications.slice(0, 8).map(function (n) {
+return '<div class="card-inset" style="margin-bottom:8px;"><div class="flex-between"><span>' + esc(n.message) + '</span><span class="muted" style="font-size:0.78rem;">' + esc(new Date(n.createdAt).toLocaleString()) + '</span></div></div>';
+}).join('')) +
+'</div>';
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function loadAuditLogsTab() {
+var main = document.getElementById('mainContent');
+callApi('apiGetAuditLogs', state.token).then(function (data) {
+main.innerHTML =
+'<div class="card">' +
+'<div class="flex-between" style="margin-bottom:12px;"><h3 style="margin:0;">Security Audit Logs</h3><button id="refreshLogsBtn" class="btn btn-soft btn-sm" type="button">Refresh</button></div>' +
+(data.logs.length === 0 ? '<p class="muted">No audit logs recorded yet.</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Time</th><th>Role</th><th>Action</th><th>Target</th></tr></thead><tbody>' +
+data.logs.map(function (l) {
+return '<tr><td>' + esc(new Date(l.timestamp).toLocaleString()) + '</td><td>' + esc(l.actorRole) + '</td><td class="mono">' + esc(l.action) + '</td><td>' + esc(l.targetType + ' ' + l.targetId) + '</td></tr>';
+}).join('') + '</tbody></table></div>') +
+'</div>';
+document.getElementById('refreshLogsBtn').addEventListener('click', loadAuditLogsTab);
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function loadStudentsTab(page, search) {
+var isAdmin = state.user.role === 'ADMIN';
+var main = document.getElementById('mainContent');
+callApi('apiListUsers', state.token, { role: 'STUDENT', page: page || 1, pageSize: 20, search: search || '' }).then(function (res) {
+main.innerHTML =
+(isAdmin ? (
+'<div class="card"><h3 style="margin-top:0;">Create Student / Viewer Account</h3>' +
+'<form id="createUserForm" class="form-grid">' +
+'<div class="field"><label>Role</label><select id="nuRole"><option value="STUDENT">Student</option><option value="VIEWER">Viewer (Read-Only)</option></select></div>' +
+'<div class="field"><label>Full Name</label><input id="nuName" type="text" required placeholder="e.g. Priya Sharma" /></div>' +
+'<div class="field"><label>Unique Roll Number / Login ID</label><input id="nuRoll" type="text" required placeholder="e.g. STU101" /></div>' +
+'<div class="field"><label>WhatsApp Number (Students)</label><input id="nuWa" type="text" placeholder="e.g. +919876543210" /></div>' +
+'<div style="display:flex;align-items:flex-end;margin-bottom:12px;"><button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button></div>' +
+'</form></div>'
+) : '') +
+'<div class="card">' +
+'<div class="flex-between" style="margin-bottom:12px;">' +
+'<h3 style="margin:0;">Students (' + res.total + ')</h3>' +
+'<div class="flex-gap"><input id="stuSearch" type="text" value="' + esc(search || '') + '" placeholder="Search name or roll..." style="width:210px;" /><button id="stuSearchBtn" class="btn btn-soft btn-sm" type="button">Search</button></div>' +
+'</div>' +
+'<div class="table-wrap"><table><thead><tr><th>Roll No</th><th>Name</th><th>WhatsApp</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+(res.items.length === 0 ? '<tr><td colspan="5" class="muted">No students found.</td></tr>' :
+res.items.map(function (u) {
+return '<tr><td class="mono"><strong>' + esc(u.rollNumber) + '</strong></td><td>' + esc(u.fullName) + '</td><td>' + esc(u.whatsapp || '—') + '</td>' +
+'<td><span class="badge ' + (u.status === 'ACTIVE' ? 'badge-live' : 'badge-closed') + '">' + esc(u.status) + '</span></td>' +
+'<td class="flex-gap">' +
+'<button class="btn btn-soft btn-sm js-detail" data-id="' + esc(u.userId) + '">Details</button>' +
+(isAdmin ? (
+'<button class="btn btn-soft btn-sm js-reset" data-id="' + esc(u.userId) + '" data-roll="' + esc(u.rollNumber) + '">Reset PW</button>' +
+'<button class="btn btn-soft btn-sm js-toggle" data-id="' + esc(u.userId) + '" data-name="' + esc(u.fullName) + '" data-wa="' + esc(u.whatsapp) + '" data-next="' + (u.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE') + '">' + (u.status === 'ACTIVE' ? 'Disable' : 'Activate') + '</button>'
+) : '') +
+'</td></tr>';
+}).join('')) + '</tbody></table></div>' +
+'<div class="flex-between" style="margin-top:12px;"><span class="muted">Page ' + res.page + ' of ' + res.totalPages + '</span><div class="flex-gap">' +
+(res.page > 1 ? '<button id="prevPage" class="btn btn-soft btn-sm">Previous</button>' : '') +
+(res.page < res.totalPages ? '<button id="nextPage" class="btn btn-soft btn-sm">Next</button>' : '') +
+'</div></div>' +
+'</div>';
+if (isAdmin) {
+document.getElementById('createUserForm').addEventListener('submit', function (e) {
+e.preventDefault();
+callApi('apiCreateAccount', state.token, {
+role: document.getElementById('nuRole').value,
+fullName: document.getElementById('nuName').value.trim(),
+rollNumber: document.getElementById('nuRoll').value.trim(),
+whatsapp: document.getElementById('nuWa').value.trim()
+}).then(function (created) {
+openModal('Account Created — Save Temporary Password',
+'<p>Share privately. The temporary password will <strong>not</strong> be shown again.</p>' +
+'<div class="card-inset mono"><div><strong>ID:</strong> ' + esc(created.userId) + '</div><div><strong>Roll/Login:</strong> ' + esc(created.rollNumber) + '</div><div><strong>Password:</strong> ' + esc(created.temporaryPassword) + '</div></div>');
+loadStudentsTab(1, '');
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+}
+document.getElementById('stuSearchBtn').addEventListener('click', function () { loadStudentsTab(1, document.getElementById('stuSearch').value.trim()); });
+var prev = document.getElementById('prevPage'); if (prev) prev.addEventListener('click', function () { loadStudentsTab(res.page - 1, search); });
+var next = document.getElementById('nextPage'); if (next) next.addEventListener('click', function () { loadStudentsTab(res.page + 1, search); });
+main.querySelectorAll('.js-detail').forEach(function (btn) {
+btn.addEventListener('click', function () {
+callApi('apiGetStudentDetail', state.token, { studentId: btn.getAttribute('data-id') }).then(function (d) {
+openModal(d.profile.fullName + ' (' + d.profile.rollNumber + ')',
+'<p><strong>ID:</strong> <span class="mono">' + esc(d.profile.userId) + '</span> • <strong>Attendance:</strong> ' + d.attendanceSummary.percentage + '% (' + d.attendanceSummary.presentDays + '/' + d.attendanceSummary.totalSessions + ')</p>' +
+'<h4>Quiz History</h4>' + (d.quizHistory.length === 0 ? '<p class="muted">No quizzes attempted.</p>' :
+d.quizHistory.map(function (q) { return '<div class="card-inset" style="margin-bottom:6px;">' + esc(q.quizTitle) + ' — <strong>' + q.score + '/' + q.maxScore + '</strong></div>'; }).join('')));
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+main.querySelectorAll('.js-reset').forEach(function (btn) {
+btn.addEventListener('click', function () {
+if (!confirm('Reset password for ' + btn.getAttribute('data-roll') + '?')) return;
+callApi('apiResetUserPassword', state.token, { userId: btn.getAttribute('data-id') }).then(function (r) {
+openModal('Password Reset', '<p>New temporary password for <strong>' + esc(r.rollNumber) + '</strong>:</p><div class="card-inset mono" style="font-size:1.1rem;">' + esc(r.temporaryPassword) + '</div>');
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+main.querySelectorAll('.js-toggle').forEach(function (btn) {
+btn.addEventListener('click', function () {
+var nextSt = btn.getAttribute('data-next');
+if (!confirm('Change account status to ' + nextSt + '?')) return;
+callApi('apiUpdateStudent', state.token, { userId: btn.getAttribute('data-id'), fullName: btn.getAttribute('data-name'), whatsapp: btn.getAttribute('data-wa'), status: nextSt })
+.then(function () { showToast('Status updated.', 'success'); loadStudentsTab(res.page, search); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function loadAdminAttendanceTab() {
+var main = document.getElementById('mainContent');
+callApi('apiGetActiveAttendanceSession', state.token).then(function (data) {
+updateHero(data);
+main.innerHTML =
+'<div class="card"><h3 style="margin-top:0;">Start Attendance Session (QR + 4-Digit Code)</h3>' +
+'<form id="startAttForm" class="form-grid">' +
+'<div class="field"><label>Session Title</label><input id="attTitle" type="text" placeholder="Morning Lecture Attendance" /></div>' +
+'<div class="field"><label>Validity (Minutes)</label><input id="attTtl" type="number" min="1" max="120" value="10" /></div>' +
+'<div style="display:flex;align-items:flex-end;margin-bottom:12px;"><button type="submit" class="btn btn-primary" style="width:100%;">Generate QR & 4-Digit Code</button></div>' +
+'</form></div><div id="activeQrPanel"></div>';
+document.getElementById('startAttForm').addEventListener('submit', function (e) {
+e.preventDefault();
+callApi('apiStartAttendanceSession', state.token, {
+title: document.getElementById('attTitle').value.trim(),
+ttlMinutes: parseInt(document.getElementById('attTtl').value, 10) || 10
+}).then(function (res) {
+state.activeQrToken = res.qrToken;
+showToast('Attendance session started! 4-digit code: ' + res.qrToken, 'success');
+loadAdminAttendanceTab();
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+renderActiveQrPanel(data);
+if (data.active) {
+state.pollTimer = setInterval(function () {
+callApi('apiGetActiveAttendanceSession', state.token).then(function (fresh) {
+updateHero(fresh); renderActiveQrPanel(fresh);
+if (!fresh.active) stopPollingAndCamera();
+}).catch(function () {});
+}, 8000);
+}
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function renderActiveQrPanel(data) {
+var panel = document.getElementById('activeQrPanel');
+if (!panel) return;
+if (!data.active || !data.session) {
+panel.innerHTML = '<div class="card"><p class="muted">No active attendance session.</p></div>';
+return;
+}
+var qrHtml = '';
+if (state.activeQrToken && typeof qrcode !== 'undefined') {
+var qr = qrcode(0, 'M'); qr.addData(state.activeQrToken); qr.make();
+qrHtml = qr.createImgTag(6, 8);
+}
+panel.innerHTML =
+'<div class="card">' +
+'<div class="flex-between" style="margin-bottom:14px;">' +
+'<div><h3 style="margin:0;">' + esc(data.session.title) + '</h3><span class="muted">Expires: ' + esc(new Date(data.session.expiresAt).toLocaleTimeString()) + ' • Present: <strong>' + data.markedCount + '</strong></span></div>' +
+'<button id="closeAttBtn" class="btn btn-danger btn-sm" type="button">Close Session</button>' +
+'</div>' +
+(state.activeQrToken ? (
+'<div class="qr-box">' + qrHtml +
+'<div style="font-size:0.85rem;font-weight:700;color:#475569;">4-Digit Attendance Code</div>' +
+'<div class="pin-display mono">' + esc(state.activeQrToken) + '</div>' +
+'</div>'
+) : '<p class="muted">Code is stored hashed on the server. Start a new session to display a fresh QR & 4-digit PIN.</p>') +
+'<h4 style="margin:18px 0 8px;">Live Check-Ins (' + data.records.length + ')</h4>' +
+(data.records.length === 0 ? '<p class="muted">Waiting for students...</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Roll No</th><th>Student Name</th><th>Time</th><th>Method</th></tr></thead><tbody>' +
+data.records.map(function (r) {
+return '<tr><td class="mono">' + esc(r.rollNumber) + '</td><td>' + esc(r.studentName) + '</td><td>' + esc(new Date(r.timestamp).toLocaleTimeString()) + '</td><td>' + esc(r.source) + '</td></tr>';
+}).join('') + '</tbody></table></div>') +
+'</div>';
+document.getElementById('closeAttBtn').addEventListener('click', function () {
+if (!confirm('Close this attendance session now?')) return;
+callApi('apiCloseAttendanceSession', state.token, { sessionId: data.session.sessionId }).then(function () {
+state.activeQrToken = ''; showToast('Attendance session closed.', 'info'); loadAdminAttendanceTab();
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+}
+function loadStudentScanTab() {
+var main = document.getElementById('mainContent');
+main.innerHTML =
+'<div class="card">' +
+'<h3 style="margin-top:0;">Quick 4-Digit Attendance Code</h3>' +
+'<p class="muted" style="margin-top:0;">Type the 4-digit code shown on your Admin screen (fastest on iPhone & Android):</p>' +
+'<form id="manualQrForm" class="flex-gap">' +
+'<input id="manualQrInput" class="pin-input mono" type="tel" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234" required />' +
+'<button type="submit" class="btn btn-primary">Mark Present</button>' +
+'</form>' +
+'</div>' +
+'<div class="card">' +
+'<h3 style="margin-top:0;">Or Scan QR Code</h3>' +
+'<div class="flex-gap" style="margin-bottom:12px;">' +
+'<button id="startLiveCamBtn" class="btn btn-soft" type="button">Open Live Camera</button>' +
+'<label class="btn btn-primary" style="cursor:pointer;">Scan via Camera Photo (iPhone Friendly)<input id="iosPhotoQr" type="file" accept="image/*" capture="environment" class="hidden" /></label>' +
+'</div>' +
+'<div id="camStatus" class="muted" style="margin-bottom:10px;">Tap "Open Live Camera" or use "Camera Photo" if iPhone Safari blocks live preview.</div>' +
+'<div style="display:flex;flex-direction:column;align-items:center;">' +
+'<video id="qrVideo" class="scanner-video hidden" playsinline webkit-playsinline muted autoplay></video>' +
+'<canvas id="qrCanvas" class="hidden"></canvas>' +
+'</div>' +
+'</div>';
+document.getElementById('manualQrForm').addEventListener('submit', function (e) {
+e.preventDefault();
+var code = document.getElementById('manualQrInput').value.replace(/\D/g, '').slice(0, 4);
+if (code.length !== 4) { showToast('Enter a valid 4-digit number.', 'error'); return; }
+submitAttendanceToken(code, 'MANUAL');
+});
+document.getElementById('startLiveCamBtn').addEventListener('click', startQrCamera);
+document.getElementById('iosPhotoQr').addEventListener('change', function (e) {
+var file = e.target.files && e.target.files[0];
+if (!file) return;
+var status = document.getElementById('camStatus');
+status.textContent = 'Reading QR from photo...';
+var reader = new FileReader();
+reader.onload = function (ev) {
+var img = new Image();
+img.onload = function () {
+var canvas = document.getElementById('qrCanvas');
+var scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+canvas.width = Math.round(img.width * scale);
+canvas.height = Math.round(img.height * scale);
+var ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+if (typeof jsQR === 'undefined') { status.textContent = 'QR decoder still loading, try again.'; return; }
+var code = jsQR(imgData.data, imgData.width, imgData.height);
+if (code && code.data) {
+status.textContent = 'QR decoded! Marking attendance...';
+submitAttendanceToken(code.data.trim(), 'QR_SCAN');
+} else {
+status.textContent = 'Could not detect QR in photo. Hold closer or enter the 4-digit code above.';
+showToast('QR not detected in photo. Try entering the 4-digit code.', 'error');
+}
+};
+img.src = ev.target.result;
+};
+reader.readAsDataURL(file);
+});
+}
+function startQrCamera() {
+stopPollingAndCamera();
+var video = document.getElementById('qrVideo');
+var canvas = document.getElementById('qrCanvas');
+var status = document.getElementById('camStatus');
+if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+if (status) status.textContent = 'Live camera is blocked in this browser iframe. Tap "Scan via Camera Photo (iPhone Friendly)" or enter the 4-digit code above.';
+return;
+}
+status.textContent = 'Requesting camera permission...';
+navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+state.scannerStream = stream;
+video.classList.remove('hidden');
+video.setAttribute('playsinline', true);
+video.setAttribute('webkit-playsinline', true);
+video.muted = true;
+video.srcObject = stream;
+var p = video.play();
+if (p && p.catch) p.catch(function () {});
+status.textContent = 'Camera active — hold QR code inside the frame.';
+var ctx = canvas.getContext('2d');
+function tick() {
+if (!state.scannerStream) return;
+if (video.readyState >= 2 && typeof jsQR !== 'undefined') {
+canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+var code = jsQR(imgData.data, imgData.width, imgData.height);
+if (code && code.data) {
+stopPollingAndCamera();
+status.textContent = 'QR detected! Verifying...';
+submitAttendanceToken(code.data.trim(), 'QR_SCAN');
+return;
+}
+}
+state.scannerRaf = requestAnimationFrame(tick);
+}
+state.scannerRaf = requestAnimationFrame(tick);
+}).catch(function () {
+if (status) status.textContent = 'Live camera blocked on this device/Safari iframe. Use "Scan via Camera Photo (iPhone Friendly)" or enter the 4-digit code above.';
+});
+}
+function submitAttendanceToken(qrToken, source) {
+callApi('apiMarkAttendanceByQr', state.token, { qrToken: qrToken, source: source }).then(function (res) {
+showToast(res.message, 'success');
+switchTab('dashboard');
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function loadQuizzesTab() {
+var isAdmin = state.user.role === 'ADMIN';
+var isStudent = state.user.role === 'STUDENT';
+var main = document.getElementById('mainContent');
+callApi('apiListQuizzes', state.token).then(function (list) {
+main.innerHTML =
+(isAdmin ? (
+'<div class="card"><h3 style="margin-top:0;">Create Quiz Draft</h3><form id="createQuizForm">' +
+'<div class="form-grid">' +
+'<div class="field"><label>Quiz Title</label><input id="qzTitle" type="text" required placeholder="Week 1 Assessment" /></div>' +
+'<div class="field"><label>Duration (Minutes)</label><input id="qzDur" type="number" min="1" max="240" value="15" /></div>' +
+'<div class="field"><label>Marks / Question</label><input id="qzMarks" type="number" step="0.5" min="0.5" value="1" /></div>' +
+'<div class="field"><label>Negative Marking</label><input id="qzNeg" type="number" step="0.25" min="0" value="0" /></div>' +
+'</div>' +
+'<div class="field"><label>Instructions</label><textarea id="qzInst" placeholder="Read each question carefully."></textarea></div>' +
+'<div class="flex-gap" style="margin-bottom:12px;">' +
+'<label><input id="qzImm" type="checkbox" /> Immediate score & feedback</label>' +
+'<label><input id="qzRetake" type="checkbox" /> Allow retakes</label>' +
+'</div><button type="submit" class="btn btn-primary">Save as Draft</button></form></div>'
+) : '') +
+'<div class="card"><h3 style="margin-top:0;">Quizzes</h3>' +
+(list.length === 0 ? '<p class="muted">No quizzes available yet.</p>' :
+list.map(function (q) {
+return '<div class="card-inset" style="margin-bottom:12px;"><div class="flex-between"><div>' +
+'<strong>' + esc(q.title) + '</strong> <span class="badge badge-' + q.status.toLowerCase() + '">' + esc(q.status) + '</span>' +
+'<div class="muted">' + q.questionCount + ' questions • ' + q.durationMinutes + ' min • ' + q.marksPerQuestion + ' marks/Q' + (isAdmin ? (' • ' + q.submissionCount + ' submissions') : '') + '</div></div>' +
+'<div class="flex-gap">' +
+(isAdmin ? (
+'<button class="btn btn-soft btn-sm js-addq" data-id="' + esc(q.quizId) + '" data-title="' + esc(q.title) + '">+ Questions</button>' +
+(q.status !== 'LIVE' ? '<button class="btn btn-success btn-sm js-qstatus" data-id="' + esc(q.quizId) + '" data-st="LIVE">Publish</button>' : '') +
+(q.status === 'LIVE' ? '<button class="btn btn-soft btn-sm js-qstatus" data-id="' + esc(q.quizId) + '" data-st="PAUSED">Pause</button>' : '') +
+(q.status !== 'CLOSED' ? '<button class="btn btn-danger btn-sm js-qstatus" data-id="' + esc(q.quizId) + '" data-st="CLOSED">Close</button>' : '') +
+'<button class="btn btn-soft btn-sm js-qsubs" data-id="' + esc(q.quizId) + '" data-title="' + esc(q.title) + '">Results</button>'
+) : '') +
+(state.user.role === 'VIEWER' ? '<button class="btn btn-soft btn-sm js-qsubs" data-id="' + esc(q.quizId) + '" data-title="' + esc(q.title) + '">Results</button>' : '') +
+(isStudent && q.status === 'LIVE' && (!q.attempted || q.allowRetake) ? '<button class="btn btn-primary btn-sm js-take" data-id="' + esc(q.quizId) + '">Start Quiz</button>' : '') +
+(isStudent && q.attempted ? '<span class="badge badge-live">Submitted' + (q.status === 'CLOSED' || q.showImmediateFeedback ? (' (' + q.myScore + '/' + q.myMaxScore + ')') : '') + '</span>' : '') +
+'</div></div></div>';
+}).join('')) +
+'</div>';
+if (isAdmin) {
+document.getElementById('createQuizForm').addEventListener('submit', function (e) {
+e.preventDefault();
+callApi('apiCreateQuizDraft', state.token, {
+title: document.getElementById('qzTitle').value.trim(),
+instructions: document.getElementById('qzInst').value.trim(),
+durationMinutes: parseInt(document.getElementById('qzDur').value, 10) || 15,
+marksPerQuestion: Number(document.getElementById('qzMarks').value) || 1,
+negativeMarks: Number(document.getElementById('qzNeg').value) || 0,
+showImmediateFeedback: document.getElementById('qzImm').checked,
+allowRetake: document.getElementById('qzRetake').checked
+}).then(function () { showToast('Quiz draft created!', 'success'); loadQuizzesTab(); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+}
+main.querySelectorAll('.js-addq').forEach(function (b) {
+b.addEventListener('click', function () {
+var qzId = b.getAttribute('data-id');
+openModal('Add MCQ — ' + b.getAttribute('data-title'),
+'<form id="addQForm"><div class="field"><label>Question</label><textarea id="qText" required></textarea></div>' +
+'<div class="field"><label>Option A</label><input id="qOptA" type="text" required /></div>' +
+'<div class="field"><label>Option B</label><input id="qOptB" type="text" required /></div>' +
+'<div class="field"><label>Option C</label><input id="qOptC" type="text" /></div>' +
+'<div class="field"><label>Option D</label><input id="qOptD" type="text" /></div>' +
+'<div class="field"><label>Correct Option</label><select id="qCorrect"><option value="A">Option A</option><option value="B">Option B</option><option value="C">Option C</option><option value="D">Option D</option></select></div>' +
+'<button type="submit" class="btn btn-primary" style="width:100%;">Save Question</button></form>');
+document.getElementById('addQForm').addEventListener('submit', function (e) {
+e.preventDefault();
+var map = { A: document.getElementById('qOptA').value.trim(), B: document.getElementById('qOptB').value.trim(), C: document.getElementById('qOptC').value.trim(), D: document.getElementById('qOptD').value.trim() };
+var opts = [map.A, map.B, map.C, map.D].filter(Boolean);
+callApi('apiAddQuizQuestions', state.token, { quizId: qzId, questions: [{ questionText: document.getElementById('qText').value.trim(), options: opts, correctOption: map[document.getElementById('qCorrect').value] }] })
+.then(function () { showToast('Question added!', 'success'); closeModal(); loadQuizzesTab(); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+});
+main.querySelectorAll('.js-qstatus').forEach(function (b) {
+b.addEventListener('click', function () {
+var st = b.getAttribute('data-st');
+if (!confirm('Change quiz status to ' + st + '?')) return;
+callApi('apiUpdateQuizStatus', state.token, { quizId: b.getAttribute('data-id'), status: st })
+.then(function () { showToast('Quiz updated to ' + st, 'success'); loadQuizzesTab(); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+main.querySelectorAll('.js-qsubs').forEach(function (b) {
+b.addEventListener('click', function () {
+callApi('apiGetQuizSubmissions', state.token, { quizId: b.getAttribute('data-id') }).then(function (r) {
+openModal('Submissions — ' + b.getAttribute('data-title'), r.submissions.length === 0 ? '<p class="muted">No submissions yet.</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Roll No</th><th>Student</th><th>Score</th><th>Submitted</th></tr></thead><tbody>' +
+r.submissions.map(function (s) { return '<tr><td class="mono">' + esc(s.rollNumber) + '</td><td>' + esc(s.studentName) + '</td><td><strong>' + s.score + '/' + s.maxScore + '</strong></td><td>' + esc(new Date(s.submittedAt).toLocaleString()) + '</td></tr>'; }).join('') + '</tbody></table></div>');
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+});
+main.querySelectorAll('.js-take').forEach(function (b) {
+b.addEventListener('click', function () { launchStudentQuiz(b.getAttribute('data-id')); });
+});
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function launchStudentQuiz(quizId) {
+callApi('apiGetQuizForAttempt', state.token, { quizId: quizId }).then(function (quiz) {
+var idempotencyKey = 'idk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+var remainingSec = quiz.durationMinutes * 60;
+var main = document.getElementById('mainContent');
+main.innerHTML =
+'<div class="card"><div class="flex-between" style="margin-bottom:12px;"><div><h3 style="margin:0;">' + esc(quiz.title) + '</h3><p class="muted" style="margin:4px 0 0;">' + esc(quiz.instructions) + '</p></div><div id="quizClock" class="badge badge-paused" style="font-size:1rem;"></div></div>' +
+'<form id="takeQuizForm">' + quiz.questions.map(function (q, idx) {
+return '<div class="card-inset" style="margin-bottom:14px;"><div style="font-weight:700;margin-bottom:8px;">Q' + (idx + 1) + '. ' + esc(q.questionText) + ' <span class="muted">(' + q.marks + ' marks)</span></div>' +
+q.options.map(function (opt) { return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;"><input type="radio" name="q_' + esc(q.questionId) + '" value="' + esc(opt) + '" /> ' + esc(opt) + '</label>'; }).join('') + '</div>';
+}).join('') + '<button id="submitQuizBtn" type="submit" class="btn btn-primary">Submit Quiz</button></form></div>';
+function doSubmit(isAuto) {
+stopPollingAndCamera();
+var answers = {};
+quiz.questions.forEach(function (q) {
+var checked = main.querySelector('input[name="q_' + q.questionId + '"]:checked');
+if (checked) answers[q.questionId] = checked.value;
+});
+var btn = document.getElementById('submitQuizBtn');
+if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+callApi('apiSubmitQuiz', state.token, { quizId: quiz.quizId, idempotencyKey: idempotencyKey, answers: answers }).then(function (res) {
+showToast(isAuto ? 'Time up! Quiz auto-submitted.' : res.message, 'success');
+if (res.showImmediateFeedback) openModal('Quiz Result', '<p>Your Score: <strong>' + res.score + ' / ' + res.maxScore + '</strong></p>');
+switchTab('quizzes');
+}).catch(function (err) {
+showToast(err.message, 'error');
+if (btn) { btn.disabled = false; btn.textContent = 'Submit Quiz'; }
+});
+}
+document.getElementById('takeQuizForm').addEventListener('submit', function (e) { e.preventDefault(); if (confirm('Submit your final quiz answers?')) doSubmit(false); });
+function updateClock() {
+var m = Math.floor(remainingSec / 60), s = remainingSec % 60;
+var el = document.getElementById('quizClock');
+if (el) el.textContent = 'Time Left: ' + m + ':' + (s < 10 ? '0' + s : s);
+if (remainingSec <= 0) doSubmit(true);
+remainingSec -= 1;
+}
+updateClock(); state.quizTimer = setInterval(updateClock, 1000);
+}).catch(function (err) { showToast(err.message, 'error'); });
+}
+function loadReportsTab() {
+var isAdmin = state.user.role === 'ADMIN';
+var main = document.getElementById('mainContent');
+var s = (state.dashboard && state.dashboard.settings) || {};
+main.innerHTML =
+'<div class="card"><h3 style="margin-top:0;">Attendance Report & CSV Export</h3><div class="form-grid">' +
+'<div class="field"><label>From Date</label><input id="repFrom" type="date" /></div>' +
+'<div class="field"><label>To Date</label><input id="repTo" type="date" /></div>' +
+'<div class="flex-gap" style="align-items:flex-end;margin-bottom:12px;"><button id="runRepBtn" class="btn btn-primary" type="button">Load Report</button><button id="csvRepBtn" class="btn btn-soft" type="button">Export CSV</button></div>' +
+'</div><div id="repTableWrap"><p class="muted">Click Load Report to view records.</p></div></div>' +
+(isAdmin ? (
+'<div class="card"><h3 style="margin-top:0;">Privacy & Portal Settings</h3>' +
+'<div class="field"><label><input id="setNames" type="checkbox" ' + (s.viewerCanSeeStudentNames !== 'false' ? 'checked' : '') + ' /> Allow Viewers to see student full names</label></div>' +
+'<div class="field"><label><input id="setWa" type="checkbox" ' + (s.viewerCanSeeWhatsapp === 'true' ? 'checked' : '') + ' /> Allow Viewers to see student WhatsApp numbers</label></div>' +
+'<div class="field"><label><input id="setManual" type="checkbox" ' + (s.allowManualQrFallback !== 'false' ? 'checked' : '') + ' /> Allow 4-digit manual attendance entry</label></div>' +
+'<button id="saveSetBtn" class="btn btn-primary" type="button">Save Settings</button></div>'
+) : '');
+var lastRows = [];
+document.getElementById('runRepBtn').addEventListener('click', function () {
+callApi('apiGetAttendanceReport', state.token, { fromDate: document.getElementById('repFrom').value, toDate: document.getElementById('repTo').value }).then(function (r) {
+lastRows = r.rows;
+document.getElementById('repTableWrap').innerHTML = r.rows.length === 0 ? '<p class="muted">No records in range.</p>' :
+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Roll No</th><th>Student</th><th>Status</th><th>Method</th></tr></thead><tbody>' +
+r.rows.map(function (x) { return '<tr><td>' + esc(x.date) + '</td><td class="mono">' + esc(x.rollNumber) + '</td><td>' + esc(x.studentName) + '</td><td>' + esc(x.status) + '</td><td>' + esc(x.source) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}).catch(function (err) { showToast(err.message, 'error'); });
+});
+document.getElementById('csvRepBtn').addEventListener('click', function () {
+if (lastRows.length === 0) { showToast('Load a report first.', 'info'); return; }
+var csvLines = ['Date,Roll Number,Student Name,Status,Method,Timestamp'].concat(lastRows.map(function (r) {
+return [r.date, r.rollNumber, r.studentName, r.status, r.source, r.timestamp].map(function (v) {
+var sVal = String(v || ''); if (/^[=+\-@]/.test(sVal)) sVal = "'" + sVal;
+return '"' + sVal.replace(/"/g, '""') + '"';
+}).join(',');
+}));
+var blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+var url = URL.createObjectURL(blob); var a = document.createElement('a');
+a.href = url; a.download = 'attendance-report.csv'; a.click(); URL.revokeObjectURL(url);
+});
+if (isAdmin) {
+document.getElementById('saveSetBtn').addEventListener('click', function () {
+callApi('apiUpdateSettings', state.token, {
+viewerCanSeeStudentNames: document.getElementById('setNames').checked,
+viewerCanSeeWhatsapp: document.getElementById('setWa').checked,
+allowManualQrFallback: document.getElementById('setManual').checked
+}).then(function (updated) { if (state.dashboard) state.dashboard.settings = updated; showToast('Settings saved.', 'success'); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+}
+}
+function renderPasswordTab() {
+document.getElementById('mainContent').innerHTML =
+'<div class="card" style="max-width:440px;"><h3 style="margin-top:0;">Change Your Password</h3><form id="changePwForm">' +
+'<div class="field"><label>Current Password</label><input id="cpOld" type="password" required /></div>' +
+'<div class="field"><label>New Password (min 8 chars)</label><input id="cpNew" type="password" minlength="8" required /></div>' +
+'<div class="field"><label>Confirm New Password</label><input id="cpConf" type="password" minlength="8" required /></div>' +
+'<button type="submit" class="btn btn-primary">Update Password</button></form></div>';
+document.getElementById('changePwForm').addEventListener('submit', function (e) {
+e.preventDefault();
+var np = document.getElementById('cpNew').value;
+if (np !== document.getElementById('cpConf').value) { showToast('New passwords do not match.', 'error'); return; }
+callApi('apiChangeOwnPassword', state.token, { currentPassword: document.getElementById('cpOld').value, newPassword: np })
+.then(function () { showToast('Password updated!', 'success'); switchTab('dashboard'); })
+.catch(function (err) { showToast(err.message, 'error'); });
+});
+}
+if (state.token) {
+callApi('apiGetSession', state.token).then(function (data) { state.user = data.user; enterApp(); }).catch(function () { clearSession(); });
+}
+})();</script></body></html>

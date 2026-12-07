@@ -1,0 +1,90 @@
+import React, { useState } from 'react';
+import { callApi } from '../api';
+
+export default function ReportsPage({ token, role, settings, notify, onSettingsSaved }) {
+  const isAdmin = role === 'ADMIN';
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [rows, setRows] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [opts, setOpts] = useState({
+    viewerCanSeeStudentNames: settings?.viewerCanSeeStudentNames !== 'false',
+    viewerCanSeeWhatsapp: settings?.viewerCanSeeWhatsapp === 'true',
+    allowManualQrFallback: settings?.allowManualQrFallback !== 'false'
+  });
+
+  const loadReport = () => {
+    setLoading(true);
+    callApi('apiGetAttendanceReport', token, { fromDate, toDate })
+      .then((r) => { setRows(r.rows); setLoaded(true); })
+      .catch((e) => notify(e.message, 'error'))
+      .finally(() => setLoading(false));
+  };
+
+  const exportCsv = () => {
+    if (rows.length === 0) { notify('Load a report first.', 'info'); return; }
+    const lines = ['Date,Roll Number,Student Name,Status,Method,Timestamp'].concat(rows.map((r) =>
+      [r.date, r.rollNumber, r.studentName, r.status, r.source, r.timestamp].map((v) => {
+        let s = String(v || '');
+        if (/^[=+\-@]/.test(s)) s = `'${s}`;
+        return `"${s.replace(/"/g, '""')}"`;
+      }).join(',')
+    ));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'attendance-report.csv'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const saveSettings = () => {
+    callApi('apiUpdateSettings', token, opts)
+      .then(() => { notify('Settings saved.', 'success'); onSettingsSaved(); })
+      .catch((e) => notify(e.message, 'error'));
+  };
+
+  return (
+    <>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Attendance Report & CSV Export</h3>
+        <div className="form-grid">
+          <div className="field"><label>From Date</label><input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></div>
+          <div className="field"><label>To Date</label><input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></div>
+          <div className="flex-gap" style={{ alignItems: 'flex-end', marginBottom: 11 }}>
+            <button type="button" className="btn btn-primary" disabled={loading} onClick={loadReport}>{loading ? 'Loading...' : 'Load Report'}</button>
+            <button type="button" className="btn btn-soft" onClick={exportCsv}>Export CSV</button>
+          </div>
+        </div>
+        {!loaded ? <p className="muted">Click Load Report to view records.</p> : rows.length === 0 ? <p className="muted">No records in range.</p> : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Roll No</th><th>Student</th><th>Status</th><th>Method</th></tr></thead>
+              <tbody>
+                {rows.map((x, i) => (
+                  <tr key={i}>
+                    <td>{x.date}</td>
+                    <td className="mono">{x.rollNumber}</td>
+                    <td>{x.studentName}</td>
+                    <td>{x.status}</td>
+                    <td>{x.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {isAdmin && (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Privacy & Portal Settings</h3>
+          <div className="field"><label><input type="checkbox" checked={opts.viewerCanSeeStudentNames} onChange={(e) => setOpts({ ...opts, viewerCanSeeStudentNames: e.target.checked })} /> Allow Viewers to see student full names</label></div>
+          <div className="field"><label><input type="checkbox" checked={opts.viewerCanSeeWhatsapp} onChange={(e) => setOpts({ ...opts, viewerCanSeeWhatsapp: e.target.checked })} /> Allow Viewers to see student WhatsApp numbers</label></div>
+          <div className="field"><label><input type="checkbox" checked={opts.allowManualQrFallback} onChange={(e) => setOpts({ ...opts, allowManualQrFallback: e.target.checked })} /> Allow 4-digit manual attendance entry</label></div>
+          <button type="button" className="btn btn-primary" onClick={saveSettings}>Save Settings</button>
+        </div>
+      )}
+    </>
+  );
+}
