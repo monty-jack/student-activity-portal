@@ -1,5 +1,5 @@
 // Set VITE_GAS_URL in Cloudflare Pages Environment Variables OR paste your /exec URL below:
-const GAS_API_URL = import.meta.env.VITE_GAS_URL || 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+const GAS_API_URL = import.meta.env.VITE_GAS_URL || 'https://script.google.com/macros/s/AKfycbwPjTZafpfYIGb6wwKmL8WtluSj3JWzo1zvkv69ozE0DJyzjmQRIVajTd8LYMR47nbS/exec';
 
 export const safeStore = {
   get(key) {
