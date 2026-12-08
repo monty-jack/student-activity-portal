@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { callApi } from '../api';
+import { downloadAttendancePdf } from '../utils/pdfExport';
 
 export default function ReportsPage({ token, role, settings, notify, onSettingsSaved }) {
   const isAdmin = role === 'ADMIN';
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [fromDate, setFromDate] = useState(todayStr);
+  const [toDate, setToDate] = useState(todayStr);
   const [rows, setRows] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -14,9 +16,9 @@ export default function ReportsPage({ token, role, settings, notify, onSettingsS
     allowManualQrFallback: settings?.allowManualQrFallback !== 'false'
   });
 
-  const loadReport = () => {
+  const loadReport = (f = fromDate, t = toDate) => {
     setLoading(true);
-    callApi('apiGetAttendanceReport', token, { fromDate, toDate })
+    callApi('apiGetAttendanceReport', token, { fromDate: f, toDate: t })
       .then((r) => { setRows(r.rows); setLoaded(true); })
       .catch((e) => notify(e.message, 'error'))
       .finally(() => setLoading(false));
@@ -34,8 +36,13 @@ export default function ReportsPage({ token, role, settings, notify, onSettingsS
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'attendance-report.csv'; a.click();
+    a.href = url; a.download = `attendance-report-${fromDate || 'all'}.csv`; a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportPdf = () => {
+    if (rows.length === 0) { notify('Load a report first.', 'info'); return; }
+    downloadAttendancePdf(rows, fromDate, toDate);
   };
 
   const saveSettings = () => {
@@ -47,16 +54,22 @@ export default function ReportsPage({ token, role, settings, notify, onSettingsS
   return (
     <>
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Attendance Report & CSV Export</h3>
+        <div className="flex-between" style={{ marginBottom: 10 }}>
+          <h3 style={{ margin: 0 }}>Daily Attendance Report (PDF & CSV)</h3>
+          <button type="button" className="btn btn-soft btn-sm" onClick={() => { setFromDate(''); setToDate(''); loadReport('', ''); }}>
+            Show All Dates
+          </button>
+        </div>
         <div className="form-grid">
           <div className="field"><label>From Date</label><input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></div>
           <div className="field"><label>To Date</label><input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></div>
           <div className="flex-gap" style={{ alignItems: 'flex-end', marginBottom: 11 }}>
-            <button type="button" className="btn btn-primary" disabled={loading} onClick={loadReport}>{loading ? 'Loading...' : 'Load Report'}</button>
+            <button type="button" className="btn btn-primary" disabled={loading} onClick={() => loadReport()}>{loading ? 'Loading...' : 'Load Report'}</button>
+            <button type="button" className="btn btn-success" onClick={exportPdf}>Download PDF</button>
             <button type="button" className="btn btn-soft" onClick={exportCsv}>Export CSV</button>
           </div>
         </div>
-        {!loaded ? <p className="muted">Click Load Report to view records.</p> : rows.length === 0 ? <p className="muted">No records in range.</p> : (
+        {!loaded ? <p className="muted">Select a date (default: Today) and click Load Report to download PDF or CSV.</p> : rows.length === 0 ? <p className="muted">No records in selected date range.</p> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>Date</th><th>Roll No</th><th>Student</th><th>Status</th><th>Method</th></tr></thead>

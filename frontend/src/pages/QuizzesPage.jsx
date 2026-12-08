@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { callApi, getCached, setCached } from '../api';
+import { downloadQuizResultPdf } from '../utils/pdfExport';
 
 function AddQuestionForm({ token, quizId, notify, onSaved }) {
   const [text, setText] = useState('');
@@ -56,6 +57,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
   const [answers, setAnswers] = useState({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [loadingPdfId, setLoadingPdfId] = useState('');
   const idempRef = useRef('');
 
   const load = () => {
@@ -94,6 +96,13 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
       .catch((err) => notify(err.message, 'error'));
   };
 
+  const handleDeleteQuiz = (q) => {
+    if (!window.confirm(`Delete "${q.title}" permanently? This will also delete all its questions and submissions.`)) return;
+    callApi('apiDeleteQuiz', token, { quizId: q.quizId })
+      .then(() => { notify('Quiz deleted.', 'info'); load(); })
+      .catch((err) => notify(err.message, 'error'));
+  };
+
   const viewResults = (q) => {
     callApi('apiGetQuizSubmissions', token, { quizId: q.quizId })
       .then((r) => openModal({
@@ -119,6 +128,50 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
       .catch((err) => notify(err.message, 'error'));
   };
 
+  const openStudentResultSheet = (quizId, autoPdf = false) => {
+    setLoadingPdfId(quizId);
+    callApi('apiGetMyQuizResult', token, { quizId })
+      .then((res) => {
+        if (autoPdf) {
+          downloadQuizResultPdf(res);
+          notify('Result PDF downloaded!', 'success');
+          return;
+        }
+        openModal({
+          title: `Result — ${res.quizTitle}`,
+          content: (
+            <div>
+              <div className="card-inset" style={{ marginBottom: 12 }}>
+                <div className="flex-between">
+                  <div>
+                    <strong>Score: {res.score} / {res.maxScore}</strong>
+                    <div className="muted">Correct: {res.correctCount} • Wrong: {res.wrongCount} • Skipped: {res.unansweredCount}</div>
+                  </div>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadQuizResultPdf(res)}>
+                    Download PDF
+                  </button>
+                </div>
+              </div>
+              {res.items.map((item) => (
+                <div className="card-inset" key={item.number} style={{ marginBottom: 8 }}>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Q{item.number}. {item.questionText}</div>
+                  <div className="muted">Your Answer: <strong>{item.selectedOption}</strong></div>
+                  <div className="muted">Correct Answer: <strong>{item.correctOption}</strong></div>
+                  <div style={{ marginTop: 4 }}>
+                    <span className={`badge ${item.status === 'Correct' ? 'badge-live' : item.status === 'Wrong' ? 'badge-closed' : 'badge-draft'}`}>
+                      {item.status} ({item.awardedMarks}/{item.maxMarks})
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        });
+      })
+      .catch((err) => notify(err.message, 'error'))
+      .finally(() => setLoadingPdfId(''));
+  };
+
   const startAttempt = (quizId) => {
     callApi('apiGetQuizForAttempt', token, { quizId })
       .then((q) => {
@@ -142,7 +195,18 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
       .then((res) => {
         notify(isAuto ? 'Time up! Quiz auto-submitted.' : res.message, 'success');
         if (res.showImmediateFeedback) {
-          openModal({ title: 'Quiz Result', content: <p>Your Score: <strong>{res.score} / {res.maxScore}</strong></p> });
+          const submittedQuizId = attempt.quizId;
+          openModal({
+            title: 'Quiz Result',
+            content: (
+              <div>
+                <p>Your Score: <strong>{res.score} / {res.maxScore}</strong></p>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => openStudentResultSheet(submittedQuizId, true)}>
+                  Download Result PDF
+                </button>
+              </div>
+            )
+          });
         }
         setAttempt(null);
         load();
@@ -215,39 +279,55 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Quizzes</h3>
         {!list ? <p className="muted">Loading quizzes...</p> : list.length === 0 ? <p className="muted">No quizzes available yet.</p> : (
-          list.map((q) => (
-            <div className="card-inset" key={q.quizId} style={{ marginBottom: 10 }}>
-              <div className="flex-between">
-                <div>
-                  <strong>{q.title}</strong> <span className={`badge badge-${q.status.toLowerCase()}`}>{q.status}</span>
-                  <div className="muted">{q.questionCount} questions • {q.durationMinutes} min • {q.marksPerQuestion} marks/Q{isAdmin ? ` • ${q.submissionCount} submissions` : ''}</div>
-                </div>
-                <div className="flex-gap">
-                  {isAdmin && (
-                    <>
-                      <button type="button" className="btn btn-soft btn-sm" onClick={() => openModal({
-                        title: `Add MCQ — ${q.title}`,
-                        content: <AddQuestionForm token={token} quizId={q.quizId} notify={notify} onSaved={() => { openModal(null); load(); }} />
-                      })}>+ Questions</button>
-                      {q.status !== 'LIVE' && <button type="button" className="btn btn-success btn-sm" onClick={() => changeStatus(q.quizId, 'LIVE')}>Publish</button>}
-                      {q.status === 'LIVE' && <button type="button" className="btn btn-soft btn-sm" onClick={() => changeStatus(q.quizId, 'PAUSED')}>Pause</button>}
-                      {q.status !== 'CLOSED' && <button type="button" className="btn btn-danger btn-sm" onClick={() => changeStatus(q.quizId, 'CLOSED')}>Close</button>}
-                      <button type="button" className="btn btn-soft btn-sm" onClick={() => viewResults(q)}>Results</button>
-                    </>
-                  )}
-                  {role === 'VIEWER' && <button type="button" className="btn btn-soft btn-sm" onClick={() => viewResults(q)}>Results</button>}
-                  {isStudent && q.status === 'LIVE' && (!q.attempted || q.allowRetake) && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => startAttempt(q.quizId)}>Start Quiz</button>
-                  )}
-                  {isStudent && q.attempted && (
-                    <span className="badge badge-live">
-                      Submitted{(q.status === 'CLOSED' || q.showImmediateFeedback) ? ` (${q.myScore}/${q.myMaxScore})` : ''}
-                    </span>
-                  )}
+          list.map((q) => {
+            const canSeeResult = q.attempted && (q.status === 'CLOSED' || q.showImmediateFeedback);
+            return (
+              <div className="card-inset" key={q.quizId} style={{ marginBottom: 10 }}>
+                <div className="flex-between">
+                  <div>
+                    <strong>{q.title}</strong> <span className={`badge badge-${q.status.toLowerCase()}`}>{q.status}</span>
+                    <div className="muted">{q.questionCount} questions • {q.durationMinutes} min • {q.marksPerQuestion} marks/Q{isAdmin ? ` • ${q.submissionCount} submissions` : ''}</div>
+                  </div>
+                  <div className="flex-gap">
+                    {isAdmin && (
+                      <>
+                        <button type="button" className="btn btn-soft btn-sm" onClick={() => openModal({
+                          title: `Add MCQ — ${q.title}`,
+                          content: <AddQuestionForm token={token} quizId={q.quizId} notify={notify} onSaved={() => { openModal(null); load(); }} />
+                        })}>+ Questions</button>
+                        {q.status !== 'LIVE' && <button type="button" className="btn btn-success btn-sm" onClick={() => changeStatus(q.quizId, 'LIVE')}>Publish</button>}
+                        {q.status === 'LIVE' && <button type="button" className="btn btn-soft btn-sm" onClick={() => changeStatus(q.quizId, 'PAUSED')}>Pause</button>}
+                        {q.status !== 'CLOSED' && <button type="button" className="btn btn-soft btn-sm" onClick={() => changeStatus(q.quizId, 'CLOSED')}>Close</button>}
+                        <button type="button" className="btn btn-soft btn-sm" onClick={() => viewResults(q)}>Results</button>
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteQuiz(q)}>Delete</button>
+                      </>
+                    )}
+                    {role === 'VIEWER' && <button type="button" className="btn btn-soft btn-sm" onClick={() => viewResults(q)}>Results</button>}
+                    {isStudent && q.status === 'LIVE' && (!q.attempted || q.allowRetake) && (
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => startAttempt(q.quizId)}>Start Quiz</button>
+                    )}
+                    {isStudent && q.attempted && (
+                      <>
+                        <span className="badge badge-live">
+                          Submitted{canSeeResult ? ` (${q.myScore}/${q.myMaxScore})` : ''}
+                        </span>
+                        {canSeeResult && (
+                          <>
+                            <button type="button" className="btn btn-soft btn-sm" disabled={loadingPdfId === q.quizId} onClick={() => openStudentResultSheet(q.quizId, false)}>
+                              View Answers
+                            </button>
+                            <button type="button" className="btn btn-primary btn-sm" disabled={loadingPdfId === q.quizId} onClick={() => openStudentResultSheet(q.quizId, true)}>
+                              {loadingPdfId === q.quizId ? 'Preparing...' : 'Result PDF'}
+                            </button>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </>
