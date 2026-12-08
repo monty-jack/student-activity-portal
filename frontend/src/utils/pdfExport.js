@@ -49,7 +49,6 @@ export function downloadQuizResultPdf(result) {
   doc.text(`Student: ${result.studentName} (${result.rollNumber})`, 40, 64);
   doc.text(`Submitted: ${new Date(result.submittedAt).toLocaleString()}`, 40, 78);
 
-  // Summary Box
   doc.setFillColor(239, 246, 255);
   doc.roundedRect(40, 92, 515, 42, 6, 6, 'F');
   doc.setFontSize(11);
