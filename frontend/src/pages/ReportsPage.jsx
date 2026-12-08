@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { callApi } from '../api';
-import { downloadAttendancePdf } from '../utils/pdfExport';
 
 export default function ReportsPage({ token, role, settings, notify, onSettingsSaved }) {
   const isAdmin = role === 'ADMIN';
@@ -42,7 +43,34 @@ export default function ReportsPage({ token, role, settings, notify, onSettingsS
 
   const exportPdf = () => {
     if (rows.length === 0) { notify('Load a report first.', 'info'); return; }
-    downloadAttendancePdf(rows, fromDate, toDate);
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+    const rangeLabel = fromDate || toDate ? `${fromDate || 'Start'} to ${toDate || 'Today'}` : 'All Recorded Dates';
+    doc.setFontSize(16);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Student Activity Portal — Attendance Report', 40, 44);
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`Date Range: ${rangeLabel}   |   Total Records: ${rows.length}`, 40, 62);
+    doc.text(`Generated: ${new Date().toLocaleString()}`, 40, 76);
+
+    autoTable(doc, {
+      startY: 92,
+      head: [['#', 'Date', 'Roll No', 'Student Name', 'Status', 'Method', 'Time']],
+      body: rows.map((r, idx) => [
+        idx + 1,
+        r.date,
+        r.rollNumber,
+        r.studentName,
+        r.status,
+        r.source,
+        r.timestamp ? new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''
+      ]),
+      styles: { fontSize: 9, cellPadding: 5 },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [241, 245, 249] }
+    });
+    const fileTag = fromDate && fromDate === toDate ? fromDate : new Date().toISOString().slice(0, 10);
+    doc.save(`attendance-report-${fileTag}.pdf`);
   };
 
   const saveSettings = () => {
