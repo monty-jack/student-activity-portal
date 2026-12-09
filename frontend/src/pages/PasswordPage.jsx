@@ -21,8 +21,9 @@ export default function PasswordPage({ token, notify, onDone }) {
   };
 
   return (
-    <div className="card" style={{ maxWidth: 440 }}>
-      <h3 style={{ marginTop: 0 }}>Change Your Password</h3>
+    <div className="glass-card" style={{ maxWidth: 460 }}>
+      <div className="kpi-label">Account Security</div>
+      <h3 style={{ margin: '2px 0 12px' }}>Change Your Password</h3>
       <form onSubmit={submit}>
         <div className="field"><label>Current Password</label><input type="password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} required /></div>
         <div className="field"><label>New Password (min 8 chars)</label><input type="password" minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} required /></div>

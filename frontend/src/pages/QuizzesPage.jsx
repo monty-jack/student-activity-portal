@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { callApi, getCached, setCached } from '../api';
+import { callApi } from '../api';
 
-function downloadQuizResultPdf(result) {
+async function downloadQuizResultPdf(result) {
+  // Dynamic import keeps jsPDF (~500KB) out of initial page load!
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable')
+  ]);
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
@@ -43,12 +46,12 @@ function downloadQuizResultPdf(result) {
       4: { cellWidth: 55 },
       5: { cellWidth: 48 }
     },
-    headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+    headStyles: { fillColor: [29, 78, 216], textColor: 255, fontStyle: 'bold' },
     didParseCell: (data) => {
       if (data.section === 'body' && data.column.index === 4) {
         const val = data.cell.raw;
-        if (val === 'Correct') data.cell.styles.textColor = [5, 150, 105];
-        else if (val === 'Wrong') data.cell.styles.textColor = [220, 38, 38];
+        if (val === 'Correct') data.cell.styles.textColor = [4, 120, 87];
+        else if (val === 'Wrong') data.cell.styles.textColor = [190, 18, 60];
         else data.cell.styles.textColor = [100, 116, 139];
       }
     }
@@ -107,7 +110,7 @@ function AddQuestionForm({ token, quizId, notify, onSaved }) {
 export default function QuizzesPage({ token, role, notify, openModal }) {
   const isAdmin = role === 'ADMIN';
   const isStudent = role === 'STUDENT';
-  const [list, setList] = useState(() => getCached('quizzes') || null);
+  const [list, setList] = useState(null);
   const [draft, setDraft] = useState({ title: '', instructions: '', durationMinutes: 15, marksPerQuestion: 1, negativeMarks: 0, showImmediateFeedback: false, allowRetake: false });
   const [attempt, setAttempt] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -118,7 +121,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
 
   const load = () => {
     callApi('apiListQuizzes', token)
-      .then((res) => { setCached('quizzes', res); setList(res); })
+      .then((res) => setList(res))
       .catch((e) => notify(e.message, 'error'));
   };
 
@@ -187,9 +190,9 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
   const openStudentResultSheet = (quizId, autoPdf = false) => {
     setLoadingPdfId(quizId);
     callApi('apiGetMyQuizResult', token, { quizId })
-      .then((res) => {
+      .then(async (res) => {
         if (autoPdf) {
-          downloadQuizResultPdf(res);
+          await downloadQuizResultPdf(res);
           notify('Result PDF downloaded!', 'success');
           return;
         }
@@ -197,7 +200,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
           title: `Result — ${res.quizTitle}`,
           content: (
             <div>
-              <div className="card-inset" style={{ marginBottom: 12 }}>
+              <div className="brutal-item" style={{ marginBottom: 12 }}>
                 <div className="flex-between">
                   <div>
                     <strong>Score: {res.score} / {res.maxScore}</strong>
@@ -209,7 +212,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
                 </div>
               </div>
               {res.items.map((item) => (
-                <div className="card-inset" key={item.number} style={{ marginBottom: 8 }}>
+                <div className="brutal-item" key={item.number}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Q{item.number}. {item.questionText}</div>
                   <div className="muted">Your Answer: <strong>{item.selectedOption}</strong></div>
                   <div className="muted">Correct Answer: <strong>{item.correctOption}</strong></div>
@@ -275,7 +278,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
     const mins = Math.floor(secondsLeft / 60);
     const secs = secondsLeft % 60;
     return (
-      <div className="card">
+      <div className="brutal-card">
         <div className="flex-between" style={{ marginBottom: 12 }}>
           <div>
             <h3 style={{ margin: 0 }}>{attempt.title}</h3>
@@ -286,8 +289,8 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
           </span>
         </div>
         {attempt.questions.map((q, i) => (
-          <div className="card-inset" key={q.questionId} style={{ marginBottom: 12 }}>
-            <div style={{ fontWeight: 700, marginBottom: 8 }}>
+          <div className="brutal-item" key={q.questionId}>
+            <div style={{ fontWeight: 800, marginBottom: 8 }}>
               Q{i + 1}. {q.questionText} <span className="muted">({q.marks} marks)</span>
             </div>
             {q.options.map((opt) => (
@@ -313,7 +316,7 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
   return (
     <>
       {isAdmin && (
-        <div className="card">
+        <div className="brutal-card">
           <h3 style={{ marginTop: 0 }}>Create Quiz Draft</h3>
           <form onSubmit={handleCreateDraft}>
             <div className="form-grid">
@@ -332,13 +335,13 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
         </div>
       )}
 
-      <div className="card">
+      <div className="brutal-card">
         <h3 style={{ marginTop: 0 }}>Quizzes</h3>
         {!list ? <p className="muted">Loading quizzes...</p> : list.length === 0 ? <p className="muted">No quizzes available yet.</p> : (
           list.map((q) => {
             const canSeeResult = q.attempted && (q.status === 'CLOSED' || q.showImmediateFeedback);
             return (
-              <div className="card-inset" key={q.quizId} style={{ marginBottom: 10 }}>
+              <div className="brutal-item" key={q.quizId}>
                 <div className="flex-between">
                   <div>
                     <strong>{q.title}</strong> <span className={`badge badge-${q.status.toLowerCase()}`}>{q.status}</span>

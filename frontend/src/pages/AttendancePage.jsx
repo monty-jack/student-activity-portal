@@ -23,7 +23,7 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
 
   useEffect(() => {
     if (!activePin) { setQrImg(''); return; }
-    QRCode.toDataURL(activePin, { width: 220, margin: 2 }).then(setQrImg).catch(() => {});
+    QRCode.toDataURL(activePin, { width: 240, margin: 2, errorCorrectionLevel: 'M' }).then(setQrImg).catch(() => {});
   }, [activePin]);
 
   const handleStart = (e) => {
@@ -32,7 +32,7 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
     callApi('apiStartAttendanceSession', token, { title: title.trim(), ttlMinutes: Number(ttl) || 10 })
       .then((res) => {
         setActivePin(res.qrToken);
-        notify(`Session started! 4-digit code: ${res.qrToken}`, 'success');
+        notify(`Session started! 4-digit PIN: ${res.qrToken}`, 'success');
         loadSession();
         onSessionChange();
       })
@@ -54,24 +54,24 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
 
   return (
     <>
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Start Attendance Session (QR + 4-Digit Code)</h3>
+      <div className="skeuo-card">
+        <h3 style={{ marginTop: 0 }}>Start Attendance Terminal (QR + 4-Digit PIN)</h3>
         <form onSubmit={handleStart} className="form-grid">
           <div className="field"><label>Session Title</label><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Morning Lecture" /></div>
           <div className="field"><label>Validity (Minutes)</label><input type="number" min="1" max="120" value={ttl} onChange={(e) => setTtl(e.target.value)} /></div>
           <div style={{ display: 'flex', alignItems: 'flex-end', marginBottom: 11 }}>
             <button type="submit" className="btn btn-primary" disabled={starting} style={{ width: '100%' }}>
-              {starting ? 'Generating...' : 'Generate QR & 4-Digit Code'}
+              {starting ? 'Generating...' : 'Generate QR & 4-Digit PIN'}
             </button>
           </div>
         </form>
       </div>
 
-      {!sessionData ? <div className="card"><p className="muted">Loading session...</p></div> : !sessionData.active ? (
-        <div className="card"><p className="muted">No active attendance session.</p></div>
+      {!sessionData ? <div className="skeuo-card"><p className="muted">Loading session...</p></div> : !sessionData.active ? (
+        <div className="skeuo-card"><p className="muted">No active attendance session.</p></div>
       ) : (
-        <div className="card">
-          <div className="flex-between" style={{ marginBottom: 12 }}>
+        <div className="skeuo-card">
+          <div className="flex-between" style={{ marginBottom: 14 }}>
             <div>
               <h3 style={{ margin: 0 }}>{sessionData.session.title}</h3>
               <span className="muted">Expires: {new Date(sessionData.session.expiresAt).toLocaleTimeString()} • Present: <strong>{sessionData.markedCount}</strong></span>
@@ -80,16 +80,20 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
           </div>
 
           {activePin ? (
-            <div className="qr-box">
-              {qrImg && <img src={qrImg} alt="Attendance QR Code" width="220" height="220" />}
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569' }}>4-Digit Attendance Code</div>
-              <div className="pin-display mono">{activePin}</div>
+            <div className="skeuo-bezel">
+              <div className="qr-box">
+                {qrImg && <img src={qrImg} alt="Attendance QR Code" width="240" height="240" />}
+              </div>
+              <div style={{ color: '#94a3b8', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                4-Digit Attendance PIN
+              </div>
+              <div className="skeuo-led">{activePin}</div>
             </div>
           ) : (
-            <p className="muted">Code is stored hashed on the server. Start a new session to show a fresh QR & 4-digit PIN.</p>
+            <p className="muted">PIN is stored hashed on the server. Start a new session to display a fresh QR & 4-digit PIN.</p>
           )}
 
-          <h4 style={{ margin: '16px 0 8px' }}>Live Check-Ins ({sessionData.records.length})</h4>
+          <h4 style={{ margin: '18px 0 8px' }}>Live Check-Ins ({sessionData.records.length})</h4>
           {sessionData.records.length === 0 ? <p className="muted">Waiting for students...</p> : (
             <div className="table-wrap">
               <table>

@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { callApi, clearAllCache, onUnauthorized, safeStore } from './api';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
-import StudentsPage from './pages/StudentsPage';
-import AttendancePage from './pages/AttendancePage';
-import ScanAttendancePage from './pages/ScanAttendancePage';
-import QuizzesPage from './pages/QuizzesPage';
-import ReportsPage from './pages/ReportsPage';
-import AuditLogsPage from './pages/AuditLogsPage';
-import PasswordPage from './pages/PasswordPage';
+
+// Lazy-loaded pages keep initial bundle super small (~160KB instead of 1.1MB)
+const StudentsPage = lazy(() => import('./pages/StudentsPage'));
+const AttendancePage = lazy(() => import('./pages/AttendancePage'));
+const ScanAttendancePage = lazy(() => import('./pages/ScanAttendancePage'));
+const QuizzesPage = lazy(() => import('./pages/QuizzesPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
+const PasswordPage = lazy(() => import('./pages/PasswordPage'));
 
 function ThemeIcon({ dark }) {
   return dark ? (
@@ -63,7 +65,6 @@ export default function App() {
   useEffect(() => {
     onUnauthorized(clearSession);
     if (!token) return;
-    // Single-call bootstrap (Session + Dashboard in 1 RPC instead of 2)
     callApi('apiBootstrap', token)
       .then((res) => {
         setUser(res.user);
@@ -102,8 +103,8 @@ export default function App() {
   if (booting) {
     return (
       <div className="login-shell">
-        <div className="card login-card" style={{ textAlign: 'center' }}>
-          <strong>Loading Student Activity Portal...</strong>
+        <div className="neu-card login-card" style={{ textAlign: 'center' }}>
+          <strong>Opening Student Activity Portal...</strong>
         </div>
       </div>
     );
@@ -141,7 +142,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-icon" aria-hidden="true">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
               <path d="M6 12v5c3 3 9 3 12 0v-5" />
             </svg>
@@ -161,30 +162,34 @@ export default function App() {
         </div>
       </header>
 
+      {/* LIQUID GLASS TOP-MIDDLE HERO */}
       <section className="hero-wrap">
-        <div className="hero-panel">
+        <div className="hero-liquid">
           <div>
-            <span className={`badge ${att?.active ? 'badge-live' : 'badge-draft'}`}>
-              {att?.active ? 'Live Session Active' : 'No Active Session'}
-            </span>
-            <h2 style={{ margin: '5px 0 2px', fontSize: '1.1rem' }}>
-              {att?.active ? att.session.title : 'Daily Attendance'}
+            <div className="flex-gap" style={{ marginBottom: 4 }}>
+              <span className={`badge ${att?.active ? 'badge-live' : 'badge-draft'}`}>
+                {att?.active ? 'Live Session Active' : 'No Active Session'}
+              </span>
+              <span className="hero-tag">Daily Attendance</span>
+            </div>
+            <h2 style={{ margin: '2px 0', fontSize: '1.14rem', letterSpacing: '-0.02em' }}>
+              {att?.active ? att.session.title : 'Ready for Roll Call'}
             </h2>
             <div className="muted">
               {att?.active
                 ? `Date: ${att.session.date} • Expires ${new Date(att.session.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${role !== 'STUDENT' ? ` • ${att.markedCount} present` : ''}`
-                : role === 'ADMIN' ? 'Start a session to generate a QR & 4-digit code.' : 'Waiting for Admin to start attendance.'}
+                : role === 'ADMIN' ? 'Start a session to display QR & 4-digit PIN.' : 'Waiting for Admin to start attendance.'}
             </div>
           </div>
           <div>
             {role === 'STUDENT' && att?.active && (
               att.alreadyMarked
                 ? <span className="badge badge-live">Marked Present</span>
-                : <button type="button" className="btn btn-primary" onClick={() => setTab('scan')}>Mark Attendance</button>
+                : <button type="button" className="btn btn-primary" onClick={() => setTab('scan')}>Scan / Enter PIN</button>
             )}
             {role === 'ADMIN' && (
               <button type="button" className="btn btn-primary" onClick={() => setTab('attendance')}>
-                {att?.active ? 'View Live QR / Code' : 'Start Session'}
+                {att?.active ? 'View Live QR / PIN' : 'Start Session'}
               </button>
             )}
             {role === 'VIEWER' && <span className="badge badge-viewer">Read-Only</span>}
@@ -200,15 +205,17 @@ export default function App() {
         ))}
       </nav>
 
-      <main>
-        {tab === 'dashboard' && <DashboardPage data={dashboard} onRefresh={refreshDashboard} />}
-        {tab === 'students' && <StudentsPage token={token} role={role} notify={notify} openModal={setModal} />}
-        {tab === 'attendance' && <AttendancePage token={token} activePin={activePin} setActivePin={setActivePin} notify={notify} onSessionChange={refreshDashboard} />}
-        {tab === 'scan' && <ScanAttendancePage token={token} notify={notify} onMarked={() => { refreshDashboard(); setTab('dashboard'); }} />}
-        {tab === 'quizzes' && <QuizzesPage token={token} role={role} notify={notify} openModal={setModal} />}
-        {tab === 'reports' && <ReportsPage token={token} role={role} settings={dashboard?.settings} notify={notify} onSettingsSaved={refreshDashboard} />}
-        {tab === 'logs' && <AuditLogsPage token={token} notify={notify} />}
-        {tab === 'password' && <PasswordPage token={token} notify={notify} onDone={() => setTab('dashboard')} />}
+      <main className="page-enter" key={tab}>
+        <Suspense fallback={<div className="neu-card"><p className="muted">Loading module...</p></div>}>
+          {tab === 'dashboard' && <DashboardPage data={dashboard} onRefresh={refreshDashboard} />}
+          {tab === 'students' && <StudentsPage token={token} role={role} notify={notify} openModal={setModal} />}
+          {tab === 'attendance' && <AttendancePage token={token} activePin={activePin} setActivePin={setActivePin} notify={notify} onSessionChange={refreshDashboard} />}
+          {tab === 'scan' && <ScanAttendancePage token={token} notify={notify} onMarked={() => { refreshDashboard(); setTab('dashboard'); }} />}
+          {tab === 'quizzes' && <QuizzesPage token={token} role={role} notify={notify} openModal={setModal} />}
+          {tab === 'reports' && <ReportsPage token={token} role={role} settings={dashboard?.settings} notify={notify} onSettingsSaved={refreshDashboard} />}
+          {tab === 'logs' && <AuditLogsPage token={token} notify={notify} />}
+          {tab === 'password' && <PasswordPage token={token} notify={notify} onDone={() => setTab('dashboard')} />}
+        </Suspense>
       </main>
 
       {modal && (

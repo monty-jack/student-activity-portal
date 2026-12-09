@@ -14,9 +14,12 @@ export default function AuditLogsPage({ token, notify }) {
   useEffect(() => { load(); }, []);
 
   return (
-    <div className="card">
+    <div className="glass-card">
       <div className="flex-between" style={{ marginBottom: 12 }}>
-        <h3 style={{ margin: 0 }}>Security Audit Logs</h3>
+        <div>
+          <div className="kpi-label">Compliance</div>
+          <h3 style={{ margin: '2px 0 0' }}>Security Audit Logs</h3>
+        </div>
         <button type="button" className="btn btn-soft btn-sm" onClick={load}>Refresh</button>
       </div>
       {!logs ? <p className="muted">Loading audit logs...</p> : logs.length === 0 ? <p className="muted">No logs recorded yet.</p> : (

@@ -1,20 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { callApi, getCached, setCached } from '../api';
+import { callApi } from '../api';
 
 export default function StudentsPage({ token, role, notify, openModal }) {
   const isAdmin = role === 'ADMIN';
-  const [data, setData] = useState(() => getCached('students_1_') || null);
+  const [data, setData] = useState(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [form, setForm] = useState({ role: 'STUDENT', fullName: '', rollNumber: '', whatsapp: '' });
   const [saving, setSaving] = useState(false);
 
   const load = (p = page, q = search) => {
-    const key = `students_${p}_${q}`;
-    const hit = getCached(key);
-    if (hit) setData(hit);
     callApi('apiListUsers', token, { role: 'STUDENT', page: p, pageSize: 20, search: q })
-      .then((res) => { setCached(key, res); setData(res); })
+      .then((res) => setData(res))
       .catch((e) => notify(e.message, 'error'));
   };
 
@@ -31,7 +28,7 @@ export default function StudentsPage({ token, role, notify, openModal }) {
           content: (
             <div>
               <p>Share privately. The temporary password will <strong>not</strong> be shown again.</p>
-              <div className="card-inset mono">
+              <div className="neu-well mono">
                 <div><strong>ID:</strong> {c.userId}</div>
                 <div><strong>Roll/Login:</strong> {c.rollNumber}</div>
                 <div><strong>Password:</strong> {c.temporaryPassword}</div>
@@ -55,7 +52,7 @@ export default function StudentsPage({ token, role, notify, openModal }) {
             <h4>Quiz History</h4>
             {d.quizHistory.length === 0 ? <p className="muted">No quizzes attempted.</p> :
               d.quizHistory.map((q) => (
-                <div className="card-inset" key={q.submissionId} style={{ marginBottom: 6 }}>
+                <div className="clay-pill" key={q.submissionId}>
                   {q.quizTitle} — <strong>{q.score}/{q.maxScore}</strong>
                 </div>
               ))}
@@ -73,7 +70,7 @@ export default function StudentsPage({ token, role, notify, openModal }) {
         content: (
           <div>
             <p>New temporary password for <strong>{r.rollNumber}</strong>:</p>
-            <div className="card-inset mono" style={{ fontSize: '1.1rem' }}>{r.temporaryPassword}</div>
+            <div className="neu-well mono" style={{ fontSize: '1.1rem' }}>{r.temporaryPassword}</div>
           </div>
         )
       }))
@@ -91,7 +88,7 @@ export default function StudentsPage({ token, role, notify, openModal }) {
   return (
     <>
       {isAdmin && (
-        <div className="card">
+        <div className="clay-card">
           <h3 style={{ marginTop: 0 }}>Create Student / Viewer Account</h3>
           <form onSubmit={handleCreate} className="form-grid">
             <div className="field">
@@ -113,12 +110,12 @@ export default function StudentsPage({ token, role, notify, openModal }) {
         </div>
       )}
 
-      <div className="card">
-        <div className="flex-between" style={{ marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Students ({data?.total ?? '...'})</h3>
+      <div className="clay-card">
+        <div className="flex-between" style={{ marginBottom: 14 }}>
+          <h3 style={{ margin: 0 }}>Students Directory ({data?.total ?? '...'})</h3>
           <div className="flex-gap">
             <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or roll..." style={{ width: 200 }} />
-            <button type="button" className="btn btn-soft btn-sm" onClick={() => { setPage(1); load(1, search); }}>Search</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { setPage(1); load(1, search); }}>Search</button>
           </div>
         </div>
 

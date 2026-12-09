@@ -22,7 +22,7 @@ export default function LoginPage({ onSuccess, notify }) {
 
   return (
     <div className="login-shell">
-      <div className="card login-card">
+      <div className="glass-card login-card page-enter">
         <div className="brand" style={{ marginBottom: 14 }}>
           <div className="brand-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -45,7 +45,7 @@ export default function LoginPage({ onSuccess, notify }) {
           <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: '100%', marginTop: 6 }}>
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
-          {error && <div role="alert" style={{ color: '#ef4444', fontSize: '0.86rem', fontWeight: 600, marginTop: 10 }}>{error}</div>}
+          {error && <div role="alert" style={{ color: 'var(--coral)', fontSize: '0.86rem', fontWeight: 700, marginTop: 10 }}>{error}</div>}
         </form>
       </div>
     </div>

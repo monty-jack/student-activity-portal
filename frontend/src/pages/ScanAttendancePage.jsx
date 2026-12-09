@@ -5,92 +5,150 @@ import { callApi } from '../api';
 export default function ScanAttendancePage({ token, notify, onMarked }) {
   const [pin, setPin] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [camStatus, setCamStatus] = useState('Tap "Open Live Camera" or use "iPhone Camera Photo" below.');
-  const [camOpen, setCamOpen] = useState(false);
+  const [camActive, setCamActive] = useState(false);
+  const [camStatus, setCamStatus] = useState('Tap "Start Live Camera" or "Snap QR Photo" below.');
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
-  const rafRef = useRef(null);
+  const timerRef = useRef(null);
+  const busyRef = useRef(false);
 
   const stopCamera = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (timerRef.current) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
-    setCamOpen(false);
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCamActive(false);
   };
 
   useEffect(() => () => stopCamera(), []);
 
-  const submitCode = (code, source) => {
+  const submitCode = (rawCode, source) => {
+    if (busyRef.current) return;
+    const clean = String(rawCode || '').replace(/\D/g, '').slice(0, 4);
+    if (clean.length !== 4) {
+      notify('Invalid QR/PIN. Expected a 4-digit attendance code.', 'error');
+      return;
+    }
+    busyRef.current = true;
     setSubmitting(true);
-    callApi('apiMarkAttendanceByQr', token, { qrToken: code, source })
+    callApi('apiMarkAttendanceByQr', token, { qrToken: clean, source })
       .then((res) => {
         notify(res.message, 'success');
         onMarked();
       })
-      .catch((e) => notify(e.message, 'error'))
+      .catch((e) => {
+        notify(e.message, 'error');
+        busyRef.current = false;
+      })
       .finally(() => setSubmitting(false));
   };
 
   const handlePinSubmit = (e) => {
     e.preventDefault();
-    const clean = pin.replace(/\D/g, '').slice(0, 4);
-    if (clean.length !== 4) {
-      notify('Enter a valid 4-digit code.', 'error');
-      return;
-    }
-    submitCode(clean, 'MANUAL');
+    submitCode(pin, 'MANUAL');
   };
 
-  const startLiveCamera = () => {
+  const openCameraWithFallback = async () => {
+    const attempts = [
+      { video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: 'environment' }, audio: false },
+      { video: true, audio: false }
+    ];
+    let lastErr = null;
+    for (const constraints of attempts) {
+      try {
+        return await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Camera unavailable');
+  };
+
+  const startLiveCamera = async () => {
     stopCamera();
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCamStatus('Live camera blocked in this iframe. Use "Scan via Camera Photo (iPhone Friendly)" or enter the 4-digit code above.');
+      setCamStatus('Live camera requires HTTPS permission. Use "Snap QR Photo" or enter the 4-digit PIN above.');
       return;
     }
-    setCamStatus('Requesting camera permission...');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-      .then((stream) => {
-        streamRef.current = stream;
-        setCamOpen(true);
-        const video = videoRef.current;
-        video.setAttribute('playsinline', true);
-        video.setAttribute('webkit-playsinline', true);
-        video.muted = true;
-        video.srcObject = stream;
-        video.play().catch(() => {});
-        setCamStatus('Camera active — point at the QR code.');
 
-        const tick = () => {
-          if (!streamRef.current) return;
-          if (video.readyState >= 2) {
-            const canvas = canvasRef.current;
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imgData.data, imgData.width, imgData.height);
-            if (code?.data) {
+    setCamStatus('Starting rear camera...');
+    try {
+      const stream = await openCameraWithFallback();
+      streamRef.current = stream;
+      setCamActive(true);
+
+      const video = videoRef.current;
+      // Critical for iPhone Safari: playsInline + muted + visible BEFORE play()
+      video.setAttribute('playsinline', 'true');
+      video.setAttribute('webkit-playsinline', 'true');
+      video.muted = true;
+      video.autoplay = true;
+      video.srcObject = stream;
+      await video.play();
+
+      setCamStatus('Camera active — hold QR steady in the viewfinder.');
+
+      const hasNativeDetector = typeof window.BarcodeDetector === 'function';
+      const detector = hasNativeDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+      // Scan every 150ms on a 480px downscaled canvas (fast & battery-safe on iPhone/Android)
+      timerRef.current = window.setInterval(async () => {
+        if (!streamRef.current || !videoRef.current || video.readyState < 2 || busyRef.current) return;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (!vw || !vh) return;
+
+        try {
+          if (detector) {
+            const found = await detector.detect(video);
+            if (found && found.length > 0 && found[0].rawValue) {
               stopCamera();
               setCamStatus('QR detected! Marking attendance...');
-              submitCode(code.data.trim(), 'QR_SCAN');
+              submitCode(found[0].rawValue, 'QR_SCAN');
               return;
             }
           }
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        rafRef.current = requestAnimationFrame(tick);
-      })
-      .catch(() => {
-        setCamStatus('Live camera blocked by browser/iOS Safari iframe. Use "Scan via Camera Photo (iPhone Friendly)" or enter the 4-digit code above.');
-      });
+        } catch {}
+
+        const scale = Math.min(1, 480 / Math.max(vw, vh));
+        const cw = Math.round(vw * scale);
+        const ch = Math.round(vh * scale);
+        const canvas = canvasRef.current;
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, cw, ch);
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        const code = jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) {
+          stopCamera();
+          setCamStatus('QR detected! Marking attendance...');
+          submitCode(code.data, 'QR_SCAN');
+        }
+      }, 150);
+    } catch (err) {
+      stopCamera();
+      const msg = err?.name === 'NotAllowedError'
+        ? 'Camera permission denied. Allow camera in browser settings, or use "Snap QR Photo" / 4-digit PIN.'
+        : 'Could not open live camera on this phone. Use "Snap QR Photo" or enter the 4-digit PIN above.';
+      setCamStatus(msg);
+      notify(msg, 'error');
+    }
   };
 
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setCamStatus('Reading QR from photo...');
     const reader = new FileReader();
@@ -98,20 +156,25 @@ export default function ScanAttendancePage({ token, notify, onMarked }) {
       const img = new Image();
       img.onload = () => {
         const canvas = canvasRef.current;
-        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(imgData.data, imgData.width, imgData.height);
-        if (code?.data) {
-          setCamStatus('QR decoded! Submitting...');
-          submitCode(code.data.trim(), 'QR_SCAN');
-        } else {
-          setCamStatus('QR not detected in photo. Enter the 4-digit code above.');
-          notify('QR not detected in photo. Use the 4-digit code.', 'error');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        // Try 2 scales so both close-up and slightly distant iPhone photos decode cleanly
+        for (const maxDim of [900, 1400]) {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+          if (code && code.data) {
+            setCamStatus('QR decoded from photo! Marking attendance...');
+            submitCode(code.data, 'QR_SCAN');
+            return;
+          }
         }
+        setCamStatus('QR not found in photo. Hold closer or enter the 4-digit PIN above.');
+        notify('QR not found in photo. Enter the 4-digit PIN.', 'error');
       };
       img.src = ev.target.result;
     };
@@ -120,9 +183,9 @@ export default function ScanAttendancePage({ token, notify, onMarked }) {
 
   return (
     <>
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Quick 4-Digit Attendance Code</h3>
-        <p className="muted" style={{ marginTop: 0 }}>Type the 4-digit number shown on your Admin screen (fastest on iPhone & Android):</p>
+      <div className="skeuo-card">
+        <h3 style={{ marginTop: 0 }}>Fast 4-Digit Attendance PIN</h3>
+        <p className="muted" style={{ marginTop: 0 }}>Enter the 4-digit PIN from your Admin screen (instant on every phone):</p>
         <form onSubmit={handlePinSubmit} className="flex-gap">
           <input
             className="pin-input mono"
@@ -132,7 +195,7 @@ export default function ScanAttendancePage({ token, notify, onMarked }) {
             maxLength={4}
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            placeholder="1234"
+            placeholder="••••"
             required
           />
           <button type="submit" className="btn btn-primary" disabled={submitting}>
@@ -141,20 +204,33 @@ export default function ScanAttendancePage({ token, notify, onMarked }) {
         </form>
       </div>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Or Scan QR Code</h3>
-        <div className="flex-gap" style={{ marginBottom: 10 }}>
-          <button type="button" className="btn btn-soft" onClick={startLiveCamera}>Open Live Camera</button>
-          <label className="btn btn-primary" style={{ cursor: 'pointer' }}>
-            Scan via Camera Photo (iPhone Friendly)
+      <div className="skeuo-card">
+        <h3 style={{ marginTop: 0 }}>QR Camera Viewfinder (iPhone & Android)</h3>
+        <div className="flex-gap" style={{ marginBottom: 12 }}>
+          {!camActive ? (
+            <button type="button" className="btn btn-primary" onClick={startLiveCamera}>Start Live Camera</button>
+          ) : (
+            <button type="button" className="btn btn-danger" onClick={stopCamera}>Stop Camera</button>
+          )}
+          <label className="btn btn-soft" style={{ cursor: 'pointer' }}>
+            Snap QR Photo (iPhone Backup)
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePhotoUpload} />
           </label>
         </div>
-        <div className="muted" style={{ marginBottom: 10 }}>{camStatus}</div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <video ref={videoRef} className={`scanner-video ${camOpen ? '' : 'hidden'}`} playsInline muted autoPlay />
-          <canvas ref={canvasRef} className="hidden" />
+
+        <div className="skeuo-bezel">
+          {/* Always mounted & visible (never display:none before play) so iOS Safari never freezes */}
+          <video
+            ref={videoRef}
+            className="scanner-video"
+            style={{ opacity: camActive ? 1 : 0.25, height: camActive ? 'auto' : 190 }}
+            playsInline
+            muted
+            autoPlay
+          />
+          <div style={{ color: '#cbd5e1', fontSize: '0.84rem', textAlign: 'center' }}>{camStatus}</div>
         </div>
+        <canvas ref={canvasRef} className="hidden" />
       </div>
     </>
   );
