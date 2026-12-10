@@ -3,7 +3,6 @@ import { callApi, clearAllCache, onUnauthorized, safeStore } from './api';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 
-// Lazy-loaded pages keep initial bundle super small (~160KB instead of 1.1MB)
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
 const ScanAttendancePage = lazy(() => import('./pages/ScanAttendancePage'));
@@ -29,7 +28,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => safeStore.get('sap_theme') || 'light');
   const [token, setToken] = useState(() => safeStore.get('sap_token'));
   const [user, setUser] = useState(null);
-  const [dashboard, setDashboard] = useState(null);
+  const [workspace, setWorkspace] = useState({ dashboard: null, students: null, quizzes: null, activeAttendance: null });
   const [booting, setBooting] = useState(() => Boolean(safeStore.get('sap_token')));
   const [tab, setTab] = useState('dashboard');
   const [activePin, setActivePin] = useState('');
@@ -57,19 +56,34 @@ export default function App() {
     safeStore.del('sap_token');
     setToken('');
     setUser(null);
-    setDashboard(null);
+    setWorkspace({ dashboard: null, students: null, quizzes: null, activeAttendance: null });
     setActivePin('');
     setTab('dashboard');
+  };
+
+  const applyWorkspace = (res) => {
+    if (!res) return;
+    if (res.user) setUser(res.user);
+    setWorkspace({
+      dashboard: res.dashboard || null,
+      students: res.students || null,
+      quizzes: res.quizzes || null,
+      activeAttendance: res.activeAttendance || res.dashboard?.activeAttendance || null
+    });
+  };
+
+  const loadWorkspace = (activeToken = token) => {
+    if (!activeToken) return Promise.resolve();
+    return callApi('apiGetWorkspace', activeToken)
+      .then((res) => applyWorkspace(res))
+      .catch((e) => notify(e.message, 'error'));
   };
 
   useEffect(() => {
     onUnauthorized(clearSession);
     if (!token) return;
     callApi('apiBootstrap', token)
-      .then((res) => {
-        setUser(res.user);
-        setDashboard(res.dashboard);
-      })
+      .then((res) => applyWorkspace(res))
       .catch(() => clearSession())
       .finally(() => setBooting(false));
   }, []);
@@ -78,26 +92,21 @@ export default function App() {
     safeStore.set('sap_token', data.token);
     setToken(data.token);
     setUser(data.user);
-    setDashboard(data.dashboard || null);
     if (data.user.mustChangePassword) {
       notify('Please update your temporary password now.', 'info');
       setTab('password');
     } else {
       setTab('dashboard');
     }
+    // Single-RPC live workspace hydration loads Dashboard + Students + Quizzes + Attendance together
+    loadWorkspace(data.token);
   };
 
   const handleLogout = () => {
-    callApi('apiLogout', token).catch(() => {}).finally(() => {
-      clearSession();
-      notify('Logged out.', 'info');
-    });
-  };
-
-  const refreshDashboard = () => {
-    return callApi('apiGetDashboard', token)
-      .then((d) => setDashboard(d))
-      .catch((e) => notify(e.message, 'error'));
+    const t = token;
+    clearSession();
+    notify('Logged out.', 'info');
+    if (t) callApi('apiLogout', t).catch(() => {});
   };
 
   if (booting) {
@@ -125,6 +134,7 @@ export default function App() {
   }
 
   const role = user.role;
+  const dashboard = workspace.dashboard;
   const navTabs = [
     { id: 'dashboard', label: 'Dashboard' },
     ...(role === 'ADMIN' || role === 'VIEWER' ? [{ id: 'students', label: role === 'ADMIN' ? 'Students & Users' : 'Students' }] : []),
@@ -135,7 +145,7 @@ export default function App() {
     ...(role === 'ADMIN' ? [{ id: 'logs', label: 'Audit Logs' }] : [])
   ];
 
-  const att = dashboard?.activeAttendance;
+  const att = workspace.activeAttendance || dashboard?.activeAttendance;
 
   return (
     <div className="container">
@@ -162,7 +172,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* LIQUID GLASS TOP-MIDDLE HERO */}
       <section className="hero-wrap">
         <div className="hero-liquid">
           <div>
@@ -206,13 +215,56 @@ export default function App() {
       </nav>
 
       <main className="page-enter" key={tab}>
-        <Suspense fallback={<div className="neu-card"><p className="muted">Loading module...</p></div>}>
-          {tab === 'dashboard' && <DashboardPage data={dashboard} onRefresh={refreshDashboard} />}
-          {tab === 'students' && <StudentsPage token={token} role={role} notify={notify} openModal={setModal} />}
-          {tab === 'attendance' && <AttendancePage token={token} activePin={activePin} setActivePin={setActivePin} notify={notify} onSessionChange={refreshDashboard} />}
-          {tab === 'scan' && <ScanAttendancePage token={token} notify={notify} onMarked={() => { refreshDashboard(); setTab('dashboard'); }} />}
-          {tab === 'quizzes' && <QuizzesPage token={token} role={role} notify={notify} openModal={setModal} />}
-          {tab === 'reports' && <ReportsPage token={token} role={role} settings={dashboard?.settings} notify={notify} onSettingsSaved={refreshDashboard} />}
+        <Suspense fallback={<div className="neu-card"><p className="muted">Opening tab...</p></div>}>
+          {tab === 'dashboard' && <DashboardPage data={dashboard} onRefresh={() => loadWorkspace()} />}
+          {tab === 'students' && (
+            <StudentsPage
+              token={token}
+              role={role}
+              initialData={workspace.students}
+              onDataChange={(next) => setWorkspace((w) => ({ ...w, students: next }))}
+              onRefreshWorkspace={() => loadWorkspace()}
+              notify={notify}
+              openModal={setModal}
+            />
+          )}
+          {tab === 'attendance' && (
+            <AttendancePage
+              token={token}
+              initialSession={workspace.activeAttendance}
+              activePin={activePin}
+              setActivePin={setActivePin}
+              notify={notify}
+              onSessionChange={() => loadWorkspace()}
+            />
+          )}
+          {tab === 'scan' && (
+            <ScanAttendancePage
+              token={token}
+              notify={notify}
+              onMarked={() => { loadWorkspace(); setTab('dashboard'); }}
+            />
+          )}
+          {tab === 'quizzes' && (
+            <QuizzesPage
+              token={token}
+              role={role}
+              initialList={workspace.quizzes}
+              onListChange={(next) => setWorkspace((w) => ({ ...w, quizzes: next }))}
+              notify={notify}
+              openModal={setModal}
+            />
+          )}
+          {tab === 'reports' && (
+            <ReportsPage
+              token={token}
+              role={role}
+              settings={dashboard?.settings}
+              quizzes={workspace.quizzes || []}
+              notify={notify}
+              onSettingsSaved={() => loadWorkspace()}
+            />
+          )}
           {tab === 'logs' && <AuditLogsPage token={token} notify={notify} />}
           {tab === 'password' && <PasswordPage token={token} notify={notify} onDone={() => setTab('dashboard')} />}
         </Suspense>

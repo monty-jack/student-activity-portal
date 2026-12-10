@@ -107,10 +107,10 @@ function AddQuestionForm({ token, quizId, notify, onSaved }) {
   );
 }
 
-export default function QuizzesPage({ token, role, notify, openModal }) {
+export default function QuizzesPage({ token, role, initialList, onListChange, notify, openModal }) {
   const isAdmin = role === 'ADMIN';
   const isStudent = role === 'STUDENT';
-  const [list, setList] = useState(null);
+  const [list, setList] = useState(initialList || null);
   const [draft, setDraft] = useState({ title: '', instructions: '', durationMinutes: 15, marksPerQuestion: 1, negativeMarks: 0, showImmediateFeedback: false, allowRetake: false });
   const [attempt, setAttempt] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -119,13 +119,20 @@ export default function QuizzesPage({ token, role, notify, openModal }) {
   const [loadingPdfId, setLoadingPdfId] = useState('');
   const idempRef = useRef('');
 
+  useEffect(() => {
+    if (initialList) setList(initialList);
+  }, [initialList]);
+
   const load = () => {
     callApi('apiListQuizzes', token)
-      .then((res) => setList(res))
+      .then((res) => {
+        setList(res);
+        if (onListChange) onListChange(res);
+      })
       .catch((e) => notify(e.message, 'error'));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (!initialList) load(); }, []);
 
   useEffect(() => {
     if (!attempt) return;

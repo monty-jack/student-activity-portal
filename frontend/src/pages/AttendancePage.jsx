@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { callApi } from '../api';
 
-export default function AttendancePage({ token, activePin, setActivePin, notify, onSessionChange }) {
+export default function AttendancePage({ token, initialSession, activePin, setActivePin, notify, onSessionChange }) {
   const [title, setTitle] = useState('');
   const [ttl, setTtl] = useState(10);
-  const [sessionData, setSessionData] = useState(null);
+  const [sessionData, setSessionData] = useState(initialSession || null);
   const [qrImg, setQrImg] = useState('');
   const [starting, setStarting] = useState(false);
+
+  useEffect(() => {
+    if (initialSession) setSessionData(initialSession);
+  }, [initialSession]);
 
   const loadSession = () => {
     callApi('apiGetActiveAttendanceSession', token)
@@ -16,8 +20,8 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
   };
 
   useEffect(() => {
-    loadSession();
-    const id = window.setInterval(loadSession, 10000);
+    if (!initialSession) loadSession();
+    const id = window.setInterval(loadSession, 12000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -76,7 +80,10 @@ export default function AttendancePage({ token, activePin, setActivePin, notify,
               <h3 style={{ margin: 0 }}>{sessionData.session.title}</h3>
               <span className="muted">Expires: {new Date(sessionData.session.expiresAt).toLocaleTimeString()} • Present: <strong>{sessionData.markedCount}</strong></span>
             </div>
-            <button type="button" className="btn btn-danger btn-sm" onClick={handleClose}>Close Session</button>
+            <div className="flex-gap">
+              <button type="button" className="btn btn-soft btn-sm" onClick={loadSession}>Refresh</button>
+              <button type="button" className="btn btn-danger btn-sm" onClick={handleClose}>Close Session</button>
+            </div>
           </div>
 
           {activePin ? (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { callApi } from '../api';
 
 export default function LoginPage({ onSuccess, notify }) {
@@ -6,6 +6,11 @@ export default function LoginPage({ onSuccess, notify }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Silently warm up Apps Script container while user types credentials (eliminates cold-start delay)
+  useEffect(() => {
+    callApi('apiPing').catch(() => {});
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -36,7 +41,7 @@ export default function LoginPage({ onSuccess, notify }) {
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label htmlFor="loginId">Roll Number / Login ID</label>
-            <input id="loginId" type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="e.g. ADMIN01 or STU101" required />
+            <input id="loginId" type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="e.g. ADMIN01 or STU101" required autoFocus />
           </div>
           <div className="field">
             <label htmlFor="loginPw">Password</label>

@@ -1,21 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { callApi } from '../api';
 
-export default function StudentsPage({ token, role, notify, openModal }) {
+export default function StudentsPage({ token, role, initialData, onDataChange, onRefreshWorkspace, notify, openModal }) {
   const isAdmin = role === 'ADMIN';
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(initialData || null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ role: 'STUDENT', fullName: '', rollNumber: '', whatsapp: '' });
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (initialData && page === 1 && !search) {
+      setData(initialData);
+    }
+  }, [initialData]);
+
   const load = (p = page, q = search) => {
+    setLoading(true);
     callApi('apiListUsers', token, { role: 'STUDENT', page: p, pageSize: 20, search: q })
-      .then((res) => setData(res))
-      .catch((e) => notify(e.message, 'error'));
+      .then((res) => {
+        setData(res);
+        if (p === 1 && !q && onDataChange) onDataChange(res);
+      })
+      .catch((e) => notify(e.message, 'error'))
+      .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(1, ''); }, []);
+  useEffect(() => {
+    if (!initialData) load(1, '');
+  }, []);
 
   const handleCreate = (e) => {
     e.preventDefault();
@@ -37,6 +51,7 @@ export default function StudentsPage({ token, role, notify, openModal }) {
           )
         });
         load(1, '');
+        if (onRefreshWorkspace) onRefreshWorkspace();
       })
       .catch((e) => notify(e.message, 'error'))
       .finally(() => setSaving(false));
@@ -81,7 +96,11 @@ export default function StudentsPage({ token, role, notify, openModal }) {
     const next = u.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
     if (!window.confirm(`Set ${u.rollNumber} status to ${next}?`)) return;
     callApi('apiUpdateStudent', token, { userId: u.userId, fullName: u.fullName, whatsapp: u.whatsapp, status: next })
-      .then(() => { notify('Account updated.', 'success'); load(page, search); })
+      .then(() => {
+        notify('Account updated.', 'success');
+        load(page, search);
+        if (onRefreshWorkspace) onRefreshWorkspace();
+      })
       .catch((e) => notify(e.message, 'error'));
   };
 
@@ -115,7 +134,8 @@ export default function StudentsPage({ token, role, notify, openModal }) {
           <h3 style={{ margin: 0 }}>Students Directory ({data?.total ?? '...'})</h3>
           <div className="flex-gap">
             <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or roll..." style={{ width: 200 }} />
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => { setPage(1); load(1, search); }}>Search</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={loading} onClick={() => { setPage(1); load(1, search); }}>Search</button>
+            <button type="button" className="btn btn-soft btn-sm" disabled={loading} onClick={() => load(page, search)}>{loading ? '...' : 'Refresh'}</button>
           </div>
         </div>
 
