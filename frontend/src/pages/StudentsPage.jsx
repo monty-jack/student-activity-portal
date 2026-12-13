@@ -63,7 +63,7 @@ export default function StudentsPage({ token, role, initialData, onDataChange, o
         title: `${d.profile.fullName} (${d.profile.rollNumber})`,
         content: (
           <div>
-            <p><strong>ID:</strong> <span className="mono">{d.profile.userId}</span> • <strong>Attendance:</strong> {d.attendanceSummary.percentage}% ({d.attendanceSummary.presentDays}/{d.attendanceSummary.totalSessions})</p>
+            <p><strong>ID:</strong> <span className="mono">{d.profile.userId}</span> • <strong>Attendance:</strong> {d.attendanceSummary.percentage}% ({d.attendanceSummary.presentDays}/{d.attendanceSummary.totalClasses ?? d.attendanceSummary.totalSessions} classes)</p>
             <h4>Quiz History</h4>
             {d.quizHistory.length === 0 ? <p className="muted">No quizzes attempted.</p> :
               d.quizHistory.map((q) => (
@@ -133,7 +133,7 @@ export default function StudentsPage({ token, role, initialData, onDataChange, o
         <div className="flex-between" style={{ marginBottom: 14 }}>
           <h3 style={{ margin: 0 }}>Students Directory ({data?.total ?? '...'})</h3>
           <div className="flex-gap">
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or roll..." style={{ width: 200 }} />
+            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or roll..." className="search-input" />
             <button type="button" className="btn btn-primary btn-sm" disabled={loading} onClick={() => { setPage(1); load(1, search); }}>Search</button>
             <button type="button" className="btn btn-soft btn-sm" disabled={loading} onClick={() => load(page, search)}>{loading ? '...' : 'Refresh'}</button>
           </div>

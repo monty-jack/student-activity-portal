@@ -17,7 +17,7 @@ export default function DashboardPage({ data, onRefresh }) {
         <div className="neu-card bento-3">
           <div className="kpi-label">Attendance Rate</div>
           <div className="kpi-value" style={{ color: 'var(--emerald)' }}>{att.percentage}%</div>
-          <div className="muted">{att.presentDays} / {att.totalSessions} sessions</div>
+          <div className="muted">{att.presentDays} / {att.totalClasses ?? att.totalSessions} classes</div>
         </div>
         <div className="neu-card bento-3">
           <div className="kpi-label">Quizzes Attempted</div>
