@@ -7,6 +7,7 @@ const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
 const ScanAttendancePage = lazy(() => import('./pages/ScanAttendancePage'));
 const QuizzesPage = lazy(() => import('./pages/QuizzesPage'));
+const PracticalPage = lazy(() => import('./pages/PracticalPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
 const PasswordPage = lazy(() => import('./pages/PasswordPage'));
@@ -28,7 +29,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => safeStore.get('sap_theme') || 'light');
   const [token, setToken] = useState(() => safeStore.get('sap_token'));
   const [user, setUser] = useState(null);
-  const [workspace, setWorkspace] = useState({ dashboard: null, students: null, quizzes: null, activeAttendance: null });
+  const [workspace, setWorkspace] = useState({ dashboard: null, students: null, quizzes: null, practicalQuestions: null, activeAttendance: null });
   const [booting, setBooting] = useState(() => Boolean(safeStore.get('sap_token')));
   const [tab, setTab] = useState('dashboard');
   const [activePin, setActivePin] = useState('');
@@ -56,7 +57,7 @@ export default function App() {
     safeStore.del('sap_token');
     setToken('');
     setUser(null);
-    setWorkspace({ dashboard: null, students: null, quizzes: null, activeAttendance: null });
+    setWorkspace({ dashboard: null, students: null, quizzes: null, practicalQuestions: null, activeAttendance: null });
     setActivePin('');
     setTab('dashboard');
   };
@@ -68,6 +69,7 @@ export default function App() {
       dashboard: res.dashboard || null,
       students: res.students || null,
       quizzes: res.quizzes || null,
+      practicalQuestions: res.practicalQuestions || null,
       activeAttendance: res.activeAttendance || res.dashboard?.activeAttendance || null
     });
   };
@@ -141,6 +143,7 @@ export default function App() {
     ...(role === 'ADMIN' ? [{ id: 'attendance', label: 'QR Attendance' }] : []),
     ...(role === 'STUDENT' ? [{ id: 'scan', label: 'Mark Attendance' }] : []),
     { id: 'quizzes', label: 'Quizzes' },
+    { id: 'practicals', label: 'Practical Bank' },
     ...(role === 'ADMIN' || role === 'VIEWER' ? [{ id: 'reports', label: role === 'ADMIN' ? 'Reports & Settings' : 'Reports' }] : []),
     ...(role === 'ADMIN' ? [{ id: 'logs', label: 'Audit Logs' }] : [])
   ];
@@ -253,6 +256,15 @@ export default function App() {
               onListChange={(next) => setWorkspace((w) => ({ ...w, quizzes: next }))}
               notify={notify}
               openModal={setModal}
+            />
+          )}
+          {tab === 'practicals' && (
+            <PracticalPage
+              token={token}
+              role={role}
+              initialList={workspace.practicalQuestions}
+              onListChange={(next) => setWorkspace((w) => ({ ...w, practicalQuestions: next }))}
+              notify={notify}
             />
           )}
           {tab === 'reports' && (
