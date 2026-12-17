@@ -369,8 +369,10 @@ export default function QuizzesPage({ token, role, initialList, onListChange, no
                       </>
                     )}
                     {role === 'VIEWER' && <button type="button" className="btn btn-soft btn-sm" onClick={() => viewResults(q)}>Results</button>}
-                    {isStudent && q.status === 'LIVE' && (!q.attempted || q.allowRetake) && (
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => startAttempt(q.quizId)}>Start Quiz</button>
+                    {isStudent && q.status === 'LIVE' && (q.canAttempt ?? (!q.attempted || q.allowRetake)) && (
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => startAttempt(q.quizId)}>
+                        {q.attempted ? 'Retake Quiz' : 'Start Quiz'}
+                      </button>
                     )}
                     {isStudent && q.attempted && (
                       <>
